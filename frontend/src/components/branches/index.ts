@@ -5,3 +5,6 @@ export { BranchSelectionBar } from './BranchSelectionBar';
 export { BranchEmptyState } from './BranchEmptyState';
 export { CreateBranchModal } from './CreateBranchModal';
 export type { CreateBranchFormData } from './CreateBranchModal';
+export { BranchGeneralFields } from './BranchGeneralFields';
+export { BranchFinancialFields } from './BranchFinancialFields';
+export { BranchModalFooter } from './BranchModalFooter';
