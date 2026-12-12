@@ -17,7 +17,7 @@ const RootRedirect: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">
-        Cargando BranchView...
+        Loading BranchView...
       </div>
     );
   }
@@ -26,7 +26,7 @@ const RootRedirect: React.FC = () => {
     return <Navigate to="/login" replace />;
   }
 
-  if (user.rol === 'supervisor') {
+  if (user.role === 'supervisor') {
     return <Navigate to="/branches" replace />;
   }
 
@@ -42,56 +42,56 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
 
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <AppLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<RootRedirect />} />
-
-            {/* Supervisor routes */}
             <Route
-              path="branches"
+              path="/"
               element={
-                <ProtectedRoute allowedRole="supervisor">
-                  <SupervisorDashboardPage />
+                <ProtectedRoute>
+                  <AppLayout />
                 </ProtectedRoute>
               }
-            />
-            <Route
-              path="compare"
-              element={
-                <ProtectedRoute allowedRole="supervisor">
-                  <ComparativeDashboardPage />
-                </ProtectedRoute>
-              }
-            />
+            >
+              <Route index element={<RootRedirect />} />
 
-            {/* Gerente route: direct dashboard to their branch */}
-            <Route
-              path="dashboard"
-              element={
-                <ProtectedRoute allowedRole="gerente">
-                  <BranchDetailPage />
-                </ProtectedRoute>
-              }
-            />
+              {/* Supervisor routes */}
+              <Route
+                path="branches"
+                element={
+                  <ProtectedRoute allowedRole="supervisor">
+                    <SupervisorDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="compare"
+                element={
+                  <ProtectedRoute allowedRole="supervisor">
+                    <ComparativeDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Single branch detail (accessible to supervisor or manager of this branch) */}
-            <Route path="branches/:id" element={<BranchDetailPage />} />
+              {/* Manager route: direct dashboard to their branch */}
+              <Route
+                path="dashboard"
+                element={
+                  <ProtectedRoute allowedRole="manager">
+                    <BranchDetailPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Alerts Center */}
-            <Route path="alerts" element={<AlertsPage />} />
-          </Route>
+              {/* Single branch detail (accessible to supervisor or manager of this branch) */}
+              <Route path="branches/:id" element={<BranchDetailPage />} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </TourProvider>
-  </AuthProvider>
+              {/* Alerts Center */}
+              <Route path="alerts" element={<AlertsPage />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </TourProvider>
+    </AuthProvider>
   );
 };
 

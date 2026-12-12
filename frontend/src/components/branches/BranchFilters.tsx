@@ -1,7 +1,7 @@
 import React from 'react';
 import { Search, Filter } from 'lucide-react';
 
-export type BranchFilterType = 'operativas' | 'todas' | 'con_alerta';
+export type BranchFilterType = 'operational' | 'all' | 'with_alerts';
 
 interface BranchFiltersProps {
   searchQuery: string;
@@ -13,9 +13,9 @@ interface BranchFiltersProps {
 }
 
 const FILTER_OPTIONS: { id: BranchFilterType; label: string }[] = [
-  { id: 'operativas', label: 'Operativas' },
-  { id: 'todas', label: 'Todas (incluye inactivas)' },
-  { id: 'con_alerta', label: 'Con alertas activas' },
+  { id: 'operational', label: 'Operational' },
+  { id: 'all', label: 'All (includes inactive)' },
+  { id: 'with_alerts', label: 'With active alerts' },
 ];
 
 export const BranchFilters: React.FC<BranchFiltersProps> = ({
@@ -29,7 +29,7 @@ export const BranchFilters: React.FC<BranchFiltersProps> = ({
   return (
     <section
       data-tour="search-filters"
-      aria-label="Búsqueda y filtros de sucursales"
+      aria-label="Branch search and filters"
       className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4"
     >
       <div className="flex flex-col md:flex-row gap-3">
@@ -39,7 +39,7 @@ export const BranchFilters: React.FC<BranchFiltersProps> = ({
           className="flex-1 relative"
         >
           <label htmlFor="branch-search" className="sr-only">
-            Buscar por dirección, gerente o referencia
+            Search by address, manager, or reference
           </label>
           <Search
             className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
@@ -50,7 +50,7 @@ export const BranchFilters: React.FC<BranchFiltersProps> = ({
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Buscar por dirección, gerente o referencia..."
+            placeholder="Search by address, manager, or reference..."
             className="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-slate-50/50"
           />
         </form>
@@ -59,18 +59,18 @@ export const BranchFilters: React.FC<BranchFiltersProps> = ({
           onClick={onSearchClick}
           className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40"
         >
-          Buscar
+          Search
         </button>
       </div>
 
-      {/* Selector de píldoras de filtrado */}
+      {/* Filter pills selector */}
       <nav
-        aria-label="Filtros rápidos de sucursales"
+        aria-label="Quick branch filters"
         className="flex items-center gap-2 pt-2 border-t border-slate-100 flex-wrap"
       >
         <span className="flex items-center text-xs font-semibold text-slate-500 mr-2">
           <Filter className="w-3.5 h-3.5 text-slate-400 mr-1.5" aria-hidden="true" />
-          Filtrar por:
+          Filter by:
         </span>
         {FILTER_OPTIONS.map((option) => {
           const isActive = filterType === option.id;

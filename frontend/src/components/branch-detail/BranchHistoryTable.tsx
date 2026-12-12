@@ -25,11 +25,11 @@ export const BranchHistoryTable: React.FC<BranchHistoryTableProps> = ({
         <span className="flex items-center gap-2.5">
           <Calendar className="w-4 h-4 text-blue-600" aria-hidden="true" />
           <strong className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-            Tabla Detallada de Historial Mensual ({history.length} meses)
+            Detailed Monthly History Table ({history.length} months)
           </strong>
         </span>
         <span className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-          <span>{isOpen ? 'Ocultar Detalle' : 'Ver Detalle Numérico'}</span>
+          <span>{isOpen ? 'Hide Details' : 'View Numeric Details'}</span>
           {isOpen ? (
             <ChevronUp className="w-4 h-4" aria-hidden="true" />
           ) : (
@@ -41,64 +41,64 @@ export const BranchHistoryTable: React.FC<BranchHistoryTableProps> = ({
       {isOpen && (
         <div id="branch-history-table-container" className="overflow-x-auto border-t border-slate-100">
           <table className="w-full text-left text-xs">
-            <caption className="sr-only">Detalle financiero mensual por período</caption>
+            <caption className="sr-only">Monthly financial breakdown by period</caption>
             <thead className="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
               <tr>
-                <th scope="col" className="px-5 py-3">Período</th>
-                <th scope="col" className="px-5 py-3 text-right">Ventas</th>
-                <th scope="col" className="px-5 py-3 text-right">Costo Ventas</th>
-                <th scope="col" className="px-5 py-3 text-right">Gastos Op.</th>
-                <th scope="col" className="px-5 py-3 text-right">Ganancia Bruta</th>
-                <th scope="col" className="px-5 py-3 text-right">Margen Bruto</th>
-                <th scope="col" className="px-5 py-3 text-right">Ganancia Neta</th>
-                <th scope="col" className="px-5 py-3 text-right">Margen Neto</th>
-                <th scope="col" className="px-5 py-3 text-center">Salud</th>
+                <th scope="col" className="px-5 py-3">Period</th>
+                <th scope="col" className="px-5 py-3 text-right">Sales</th>
+                <th scope="col" className="px-5 py-3 text-right">Cost of Sales</th>
+                <th scope="col" className="px-5 py-3 text-right">Op. Expenses</th>
+                <th scope="col" className="px-5 py-3 text-right">Gross Profit</th>
+                <th scope="col" className="px-5 py-3 text-right">Gross Margin</th>
+                <th scope="col" className="px-5 py-3 text-right">Net Profit</th>
+                <th scope="col" className="px-5 py-3 text-right">Net Margin</th>
+                <th scope="col" className="px-5 py-3 text-center">Health</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {history.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-5 py-6 text-center text-slate-400">
-                    No hay registros históricos disponibles.
+                    No historical records available.
                   </td>
                 </tr>
               ) : (
                 [...history].reverse().map((item) => {
                   const statusColor =
-                    item.margen_neto >= 10
+                    item.net_margin >= 10
                       ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                      : item.margen_neto > 0
+                      : item.net_margin > 0
                       ? 'text-amber-800 bg-amber-50 border-amber-200'
                       : 'text-red-700 bg-red-50 border-red-200';
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-5 py-3 font-semibold text-slate-900">{item.mes_label}</td>
+                      <td className="px-5 py-3 font-semibold text-slate-900">{item.month_label}</td>
                       <td className="px-5 py-3 text-right font-medium text-slate-800">
-                        ${item.ventas.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                        ${item.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3 text-right text-slate-600">
-                        ${item.costo_ventas.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                        ${item.cost_of_sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3 text-right text-slate-600">
-                        ${item.gastos_operativos.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                        ${item.operating_expenses.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3 text-right font-medium text-slate-800">
-                        ${item.ganancias_brutas.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                        ${item.gross_profit.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3 text-right text-slate-600 font-medium">
-                        {item.margen_bruto.toFixed(1)}%
+                        {item.gross_margin.toFixed(1)}%
                       </td>
                       <td className="px-5 py-3 text-right font-bold text-slate-900">
-                        ${item.ganancias_netas.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                        ${item.net_profit.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3 text-right font-bold text-slate-900">
-                        {item.margen_neto.toFixed(1)}%
+                        {item.net_margin.toFixed(1)}%
                       </td>
                       <td className="px-5 py-3 text-center">
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusColor}`}
                         >
-                          {item.margen_neto >= 10 ? 'Saludable' : item.margen_neto > 0 ? 'Bajo' : 'Crítico'}
+                          {item.net_margin >= 10 ? 'Healthy' : item.net_margin > 0 ? 'Low' : 'Critical'}
                         </span>
                       </td>
                     </tr>

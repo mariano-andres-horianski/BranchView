@@ -29,18 +29,18 @@ export const BranchInfoBanner: React.FC<BranchInfoBannerProps> = ({
         <div>
           <div className="flex items-center gap-2.5">
             <h2 id="branch-banner-heading" className="text-lg font-bold text-slate-900">
-              {branch.direccion}
+              {branch.address}
             </h2>
-            {branch.activa ? (
-              <StatusBadge type="active" label="Operativa" />
+            {branch.is_active ? (
+              <StatusBadge type="active" label="Operational" />
             ) : (
-              <StatusBadge type="inactive" label="Inactiva" />
+              <StatusBadge type="inactive" label="Inactive" />
             )}
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Identificador #{branch.id} • Gerente:{' '}
+            Branch ID #{branch.id} • Manager:{' '}
             <strong className="font-semibold text-slate-700">
-              {branch.gerente_nombre || 'Sin asignar'}
+              {branch.manager_name || 'Unassigned'}
             </strong>
           </p>
         </div>
@@ -54,7 +54,7 @@ export const BranchInfoBanner: React.FC<BranchInfoBannerProps> = ({
             className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
           >
             <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Actualizar Finanzas</span>
+            <span>Update Finances</span>
           </button>
         </aside>
       )}

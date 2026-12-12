@@ -6,21 +6,21 @@ import { BranchFinancialFields } from './BranchFinancialFields';
 import { BranchModalFooter } from './BranchModalFooter';
 
 export interface CreateBranchFormData {
-  direccion: string;
-  id_gerente: string | number;
-  ventas_mes: number;
-  ventas_anio: number;
-  ganancias_netas_mes: number;
-  ganancias_netas_anio: number;
+  address: string;
+  manager_id: string | number;
+  monthly_sales: number;
+  annual_sales: number;
+  monthly_net_profit: number;
+  annual_net_profit: number;
 }
 
 const INITIAL_FORM_DATA: CreateBranchFormData = {
-  direccion: '',
-  id_gerente: '',
-  ventas_mes: 0,
-  ventas_anio: 0,
-  ganancias_netas_mes: 0,
-  ganancias_netas_anio: 0,
+  address: '',
+  manager_id: '',
+  monthly_sales: 0,
+  annual_sales: 0,
+  monthly_net_profit: 0,
+  annual_net_profit: 0,
 };
 
 interface CreateBranchModalProps {
@@ -40,24 +40,24 @@ export const CreateBranchModal: React.FC<CreateBranchModalProps> = ({
 }) => {
   const [formData, setFormData] = useState<CreateBranchFormData>(INITIAL_FORM_DATA);
 
-  // Reiniciar estado al abrir el diálogo
+  // Reset form state when modal opens
   useEffect(() => {
     if (isOpen) {
       setFormData(INITIAL_FORM_DATA);
     }
   }, [isOpen]);
 
-  const handleDireccionChange = useCallback((value: string) => {
-    setFormData((prev) => ({ ...prev, direccion: value }));
+  const handleAddressChange = useCallback((value: string) => {
+    setFormData((prev) => ({ ...prev, address: value }));
   }, []);
 
-  const handleIdGerenteChange = useCallback((value: string) => {
-    setFormData((prev) => ({ ...prev, id_gerente: value }));
+  const handleManagerIdChange = useCallback((value: string) => {
+    setFormData((prev) => ({ ...prev, manager_id: value }));
   }, []);
 
   const handleFinancialChange = useCallback(
     (
-      field: 'ventas_mes' | 'ventas_anio' | 'ganancias_netas_mes' | 'ganancias_netas_anio',
+      field: 'monthly_sales' | 'annual_sales' | 'monthly_net_profit' | 'annual_net_profit',
       value: number
     ) => {
       setFormData((prev) => ({ ...prev, [field]: value }));
@@ -67,41 +67,41 @@ export const CreateBranchModal: React.FC<CreateBranchModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.direccion.trim()) {
+    if (!formData.address.trim()) {
       return;
     }
     await onSubmit(formData);
   };
 
-  const isSubmitDisabled = !formData.direccion.trim();
+  const isSubmitDisabled = !formData.address.trim();
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Crear Nueva Sucursal"
+      title="Create New Branch"
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <header className="space-y-1">
           <p className="text-xs text-slate-500 m-0">
-            Complete la ubicación y los parámetros financieros de apertura para incorporar la sucursal al sistema.
+            Enter the location and opening financial parameters to add the branch to the network.
           </p>
         </header>
 
         <BranchGeneralFields
-          direccion={formData.direccion}
-          idGerente={formData.id_gerente}
+          address={formData.address}
+          managerId={formData.manager_id}
           managers={managers}
-          onDireccionChange={handleDireccionChange}
-          onIdGerenteChange={handleIdGerenteChange}
+          onAddressChange={handleAddressChange}
+          onManagerIdChange={handleManagerIdChange}
         />
 
         <BranchFinancialFields
-          ventasMes={formData.ventas_mes}
-          ventasAnio={formData.ventas_anio}
-          gananciasNetasMes={formData.ganancias_netas_mes}
-          gananciasNetasAnio={formData.ganancias_netas_anio}
+          monthlySales={formData.monthly_sales}
+          annualSales={formData.annual_sales}
+          monthlyNetProfit={formData.monthly_net_profit}
+          annualNetProfit={formData.annual_net_profit}
           onChange={handleFinancialChange}
         />
 

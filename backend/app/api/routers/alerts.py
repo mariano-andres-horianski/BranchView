@@ -1,101 +1,105 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import case
 from sqlalchemy.orm import Session
-from app.api.deps import get_db, get_current_user, require_gerente
-from app.models.usuario import Usuario
-from app.models.sucursal import Sucursal
-from app.models.alerta import Alerta
-from app.models.alerta_sucursal import AlertaSucursal
+from app.api.deps import get_db, get_current_user, require_manager
+from app.models.user import User
+from app.models.branch import Branch
+from app.models.alert import Alert
+from app.models.branch_alert import BranchAlert
 from app.schemas.alert import AlertResponse, AlertCreateManual, BranchShort
 from app.services.alert_service import AlertService
 
 router = APIRouter(prefix="/alerts", tags=["alerts"])
 
-def build_alert_response(a: Alerta) -> AlertResponse:
+
+def build_alert_response(a: Alert) -> AlertResponse:
     return AlertResponse(
         id=a.id,
-        gravedad=a.gravedad,
-        mensaje=a.mensaje,
-        tipo=a.tipo,
-        detalle=a.detalle,
-        estado=a.estado,
-        id_usuario=a.id_usuario,
-        usuario_nombre=a.usuario.nombre if a.usuario else ("Sistema" if a.tipo != "manual" else "Desconocido"),
-        fecha_creacion=a.fecha_creacion,
-        sucursales=[BranchShort(id=s.id, direccion=s.direccion) for s in a.sucursales]
+        severity=a.severity,
+        message=a.message,
+        type=a.type,
+        detail=a.detail,
+        status=a.status,
+        user_id=a.user_id,
+        user_name=a.user.name if a.user else ("System" if a.type != "manual" else "Unknown"),
+        created_at=a.created_at,
+        branches=[BranchShort(id=b.id, address=b.address) for b in a.branches],
     )
+
 
 @router.get("", response_model=List[AlertResponse])
 def get_alerts(
-    current_user: Usuario = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     query = (
-        db.query(Alerta)
-        .join(AlertaSucursal, Alerta.id == AlertaSucursal.id_alerta)
-        .join(Sucursal, Sucursal.id == AlertaSucursal.id_sucursal)
-        .filter(Alerta.estado == "activa", Sucursal.activa == True)
+        db.query(Alert)
+        .join(BranchAlert, Alert.id == BranchAlert.alert_id)
+        .join(Branch, Branch.id == BranchAlert.branch_id)
+        .filter(Alert.status == "active", Branch.is_active == True)
     )
 
-    if current_user.rol == "gerente":
-        if not current_user.sucursal:
+    if current_user.role == "manager":
+        if not current_user.branch:
             return []
-        query = query.filter(AlertaSucursal.id_sucursal == current_user.sucursal.id)
+        query = query.filter(BranchAlert.branch_id == current_user.branch.id)
 
     raw_alerts = query.all()
     # Deduplicate alerts by ID if multiple branches were joined
     unique_alerts = list({a.id: a for a in raw_alerts}.values())
 
-    # Ordering required: 1. rojas, 2. naranjas, 3. amarillas, then fecha_creacion DESC
-    severity_weights = {"roja": 1, "naranja": 2, "amarilla": 3}
+    # Required ordering: 1. red, 2. orange, 3. yellow, then created_at DESC
+    severity_weights = {"red": 1, "orange": 2, "yellow": 3}
     sorted_alerts = sorted(
         unique_alerts,
-        key=lambda a: (severity_weights.get(a.gravedad, 4), -a.fecha_creacion.timestamp())
+        key=lambda a: (severity_weights.get(a.severity, 4), -a.created_at.timestamp()),
     )
     return [build_alert_response(a) for a in sorted_alerts]
+
 
 @router.get("/{id}", response_model=AlertResponse)
 def get_alert_detail(
     id: int,
-    current_user: Usuario = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    alert = db.query(Alerta).filter(Alerta.id == id).first()
+    alert = db.query(Alert).filter(Alert.id == id).first()
     if not alert:
-        raise HTTPException(status_code=404, detail="Alerta no encontrada")
+        raise HTTPException(status_code=404, detail="Alert not found")
 
-    if current_user.rol == "gerente":
-        branch_ids = [s.id for s in alert.sucursales]
-        if not current_user.sucursal or current_user.sucursal.id not in branch_ids:
-            raise HTTPException(status_code=403, detail="No tienes permisos para ver esta alerta")
+    if current_user.role == "manager":
+        branch_ids = [b.id for b in alert.branches]
+        if not current_user.branch or current_user.branch.id not in branch_ids:
+            raise HTTPException(status_code=403, detail="You do not have permission to view this alert")
 
     return build_alert_response(alert)
+
 
 @router.post("", response_model=AlertResponse, status_code=status.HTTP_201_CREATED)
 def create_manual_alert(
     alert_in: AlertCreateManual,
-    current_user: Usuario = Depends(require_gerente),
-    db: Session = Depends(get_db)
+    current_user: User = Depends(require_manager),
+    db: Session = Depends(get_db),
 ):
-    if not current_user.sucursal:
-        raise HTTPException(status_code=400, detail="El gerente no tiene una sucursal asignada")
+    if not current_user.branch:
+        raise HTTPException(status_code=400, detail="Manager does not have an assigned branch")
 
     created = AlertService.create_manual_alert(
         db=db,
-        branch_id=current_user.sucursal.id,
+        branch_id=current_user.branch.id,
         user_id=current_user.id,
-        gravedad=alert_in.gravedad,
-        mensaje=alert_in.mensaje.strip(),
-        detalle=alert_in.detalle.strip()
+        severity=alert_in.severity,
+        message=alert_in.message.strip(),
+        detail=alert_in.detail.strip(),
     )
     return build_alert_response(created)
+
 
 @router.patch("/{id}/resolve", response_model=AlertResponse)
 def resolve_alert(
     id: int,
-    current_user: Usuario = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     try:
         resolved = AlertService.resolve_alert(db=db, alert_id=id, user=current_user)

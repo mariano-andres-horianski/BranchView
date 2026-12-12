@@ -25,15 +25,15 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Gráfico 1: Evolución de Ventas */}
+      {/* Chart 1: Sales Evolution */}
       <figure className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col m-0">
         <figcaption className="flex items-center justify-between mb-4">
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Evolución de Ventas Mensuales
+              Monthly Sales Trend
             </h4>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Trayectoria de ingresos en los últimos {selectedMonths} meses
+              Revenue trajectory over the last {selectedMonths} months
             </p>
           </div>
         </figcaption>
@@ -41,7 +41,7 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={history} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="mes_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+              <XAxis dataKey="month_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
               <YAxis
                 tick={{ fontSize: 11, fill: '#64748b' }}
                 tickLine={false}
@@ -50,8 +50,8 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
               />
               <Tooltip
                 formatter={(val: any) => [
-                  `$${Number(val).toLocaleString('es-AR', { minimumFractionDigits: 2 })}`,
-                  'Ventas',
+                  `$${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2 })}`,
+                  'Sales',
                 ]}
                 contentStyle={{
                   backgroundColor: '#ffffff',
@@ -62,7 +62,7 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
               />
               <Line
                 type="monotone"
-                dataKey="ventas"
+                dataKey="sales"
                 stroke="#2563eb"
                 strokeWidth={2.5}
                 dot={{ r: 3, fill: '#2563eb' }}
@@ -73,15 +73,15 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
         </div>
       </figure>
 
-      {/* Gráfico 2: Ventas vs Ganancias Netas */}
+      {/* Chart 2: Sales vs Net Profit */}
       <figure className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col m-0">
         <figcaption className="flex items-center justify-between mb-4">
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Ventas vs. Ganancias Netas
+              Sales vs. Net Profit
             </h4>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Comparación directa de facturación bruta y resultado neto final
+              Direct comparison of top-line revenue and bottom-line net profit
             </p>
           </div>
         </figcaption>
@@ -89,7 +89,7 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={history} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="mes_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+              <XAxis dataKey="month_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
               <YAxis
                 tick={{ fontSize: 11, fill: '#64748b' }}
                 tickLine={false}
@@ -98,8 +98,8 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
               />
               <Tooltip
                 formatter={(val: any, name: any) => [
-                  `$${Number(val).toLocaleString('es-AR', { minimumFractionDigits: 2 })}`,
-                  name === 'ventas' || name === 'Ventas' ? 'Ventas' : 'Ganancias Netas',
+                  `$${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2 })}`,
+                  name === 'sales' || name === 'Sales' ? 'Sales' : 'Net Profit',
                 ]}
                 contentStyle={{
                   backgroundColor: '#ffffff',
@@ -111,16 +111,16 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
               <Legend wrapperStyle={{ fontSize: 11, paddingTop: 6 }} />
               <Line
                 type="monotone"
-                dataKey="ventas"
-                name="Ventas"
+                dataKey="sales"
+                name="Sales"
                 stroke="#2563eb"
                 strokeWidth={2}
                 dot={false}
               />
               <Line
                 type="monotone"
-                dataKey="ganancias_netas"
-                name="Ganancias Netas"
+                dataKey="net_profit"
+                name="Net Profit"
                 stroke="#10b981"
                 strokeWidth={2}
                 dot={false}
@@ -130,15 +130,15 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
         </div>
       </figure>
 
-      {/* Gráfico 3: Margen Neto (%) con Línea de 10% */}
+      {/* Chart 3: Net Margin (%) with 10% Threshold */}
       <figure className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col m-0">
         <figcaption className="flex items-center justify-between mb-4">
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Margen Neto (%) y Umbral Crítico
+              Net Margin (%) & Critical Threshold
             </h4>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Alerta si cae por debajo del 10% (umbral de rentabilidad)
+              Triggers alert when falling below 10% (profitability target)
             </p>
           </div>
         </figcaption>
@@ -146,7 +146,7 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={history} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="mes_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+              <XAxis dataKey="month_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
               <YAxis
                 unit="%"
                 tick={{ fontSize: 11, fill: '#64748b' }}
@@ -154,7 +154,7 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
                 axisLine={false}
               />
               <Tooltip
-                formatter={(val: any) => [`${Number(val).toFixed(1)}%`, 'Margen Neto']}
+                formatter={(val: any) => [`${Number(val).toFixed(1)}%`, 'Net Margin']}
                 contentStyle={{
                   backgroundColor: '#ffffff',
                   borderRadius: 8,
@@ -167,7 +167,7 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
                 stroke="#ef4444"
                 strokeDasharray="4 4"
                 label={{
-                  value: 'Límite Crítico 10%',
+                  value: '10% Critical Threshold',
                   position: 'insideTopRight',
                   fill: '#ef4444',
                   fontSize: 11,
@@ -175,8 +175,8 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
               />
               <Line
                 type="monotone"
-                dataKey="margen_neto"
-                name="Margen Neto %"
+                dataKey="net_margin"
+                name="Net Margin %"
                 stroke="#8b5cf6"
                 strokeWidth={2.5}
                 dot={{ r: 3, fill: '#8b5cf6' }}
@@ -186,15 +186,15 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
         </div>
       </figure>
 
-      {/* Gráfico 4: Costos y Gastos Operativos */}
+      {/* Chart 4: Cost of Sales & Operating Expenses */}
       <figure className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col m-0">
         <figcaption className="flex items-center justify-between mb-4">
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Estructura de Costos y Gastos
+              Cost & Expense Breakdown
             </h4>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Costo de mercadería vs. Gastos operativos mensuales
+              Monthly cost of sales vs. operating expenses
             </p>
           </div>
         </figcaption>
@@ -202,7 +202,7 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={history} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="mes_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+              <XAxis dataKey="month_label" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
               <YAxis
                 tick={{ fontSize: 11, fill: '#64748b' }}
                 tickLine={false}
@@ -211,10 +211,10 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
               />
               <Tooltip
                 formatter={(val: any, name: any) => [
-                  `$${Number(val).toLocaleString('es-AR', { minimumFractionDigits: 2 })}`,
-                  name === 'costo_ventas' || name === 'Costo de Ventas'
-                    ? 'Costo de Ventas'
-                    : 'Gastos Operativos',
+                  `$${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2 })}`,
+                  name === 'cost_of_sales' || name === 'Cost of Sales'
+                    ? 'Cost of Sales'
+                    : 'Operating Expenses',
                 ]}
                 contentStyle={{
                   backgroundColor: '#ffffff',
@@ -225,14 +225,14 @@ export const BranchHistoryCharts: React.FC<BranchHistoryChartsProps> = ({
               />
               <Legend wrapperStyle={{ fontSize: 11, paddingTop: 6 }} />
               <Bar
-                dataKey="costo_ventas"
-                name="Costo de Ventas"
+                dataKey="cost_of_sales"
+                name="Cost of Sales"
                 fill="#f59e0b"
                 radius={[4, 4, 0, 0]}
               />
               <Bar
-                dataKey="gastos_operativos"
-                name="Gastos Operativos"
+                dataKey="operating_expenses"
+                name="Operating Expenses"
                 fill="#f43f5e"
                 radius={[4, 4, 0, 0]}
               />

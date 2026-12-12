@@ -20,10 +20,10 @@ export const ComparativeEmployeesSection: React.FC<ComparativeEmployeesSectionPr
     >
       <header className="border-b border-slate-100 pb-3">
         <h3 id="employees-section-title" className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-          Nómina de Empleados por Sucursal
+          Staff Roster by Branch
         </h3>
         <p className="text-xs text-slate-500">
-          Las nóminas están cerradas por defecto. Puedes expandir cada sucursal de forma independiente.
+          Rosters are collapsed by default. Expand each branch independently to inspect.
         </p>
       </header>
 
@@ -45,15 +45,15 @@ export const ComparativeEmployeesSection: React.FC<ComparativeEmployeesSectionPr
                   <div className="flex items-center gap-3">
                     <Users className="w-4 h-4 text-slate-500" aria-hidden="true" />
                     <span className="font-bold text-xs text-slate-900">
-                      Sucursal {b.direccion}
+                      Branch {b.address}
                     </span>
                     <span className="text-xs text-slate-500 font-medium">
-                      ({b.empleados.length} empleados activos)
+                      ({b.employees.length} active employees)
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1 text-xs font-semibold text-blue-600">
-                    <span>{isExpanded ? 'Ocultar empleados' : 'Ver empleados'}</span>
+                    <span>{isExpanded ? 'Hide employees' : 'View employees'}</span>
                     {isExpanded ? (
                       <ChevronUp className="w-4 h-4" aria-hidden="true" />
                     ) : (
@@ -67,48 +67,48 @@ export const ComparativeEmployeesSection: React.FC<ComparativeEmployeesSectionPr
                 <div id={tableId} className="border-t border-slate-200 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <caption className="sr-only">
-                      Nómina de empleados activos de la sucursal {b.direccion}
+                      Active staff roster for branch {b.address}
                     </caption>
                     <thead className="bg-white text-slate-600 uppercase font-semibold border-b border-slate-100">
                       <tr>
-                        <th scope="col" className="px-6 py-2.5">Nombre</th>
-                        <th scope="col" className="px-6 py-2.5">DNI</th>
-                        <th scope="col" className="px-6 py-2.5">Rol</th>
-                        <th scope="col" className="px-6 py-2.5 text-right">Sueldo</th>
-                        <th scope="col" className="px-6 py-2.5 text-center">Asistencias / Faltas</th>
-                        <th scope="col" className="px-6 py-2.5 text-center">Antigüedad</th>
-                        <th scope="col" className="px-6 py-2.5 text-center">Edad</th>
+                        <th scope="col" className="px-6 py-2.5">Name</th>
+                        <th scope="col" className="px-6 py-2.5">ID Number</th>
+                        <th scope="col" className="px-6 py-2.5">Role</th>
+                        <th scope="col" className="px-6 py-2.5 text-right">Salary</th>
+                        <th scope="col" className="px-6 py-2.5 text-center">Attendances / Absences</th>
+                        <th scope="col" className="px-6 py-2.5 text-center">Seniority</th>
+                        <th scope="col" className="px-6 py-2.5 text-center">Age</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {b.empleados.length === 0 ? (
+                      {b.employees.length === 0 ? (
                         <tr>
                           <td colSpan={7} className="px-6 py-4 text-center text-slate-400">
-                            Sin empleados registrados en esta sucursal.
+                            No employees registered in this branch.
                           </td>
                         </tr>
                       ) : (
-                        b.empleados.map((emp) => (
+                        b.employees.map((emp) => (
                           <tr key={emp.id} className="hover:bg-slate-50/50">
                             <td className="px-6 py-2.5 font-semibold text-slate-900">
-                              {emp.nombre}
+                              {emp.name}
                             </td>
-                            <td className="px-6 py-2.5 font-mono text-slate-600">{emp.dni}</td>
-                            <td className="px-6 py-2.5 text-slate-700">{emp.rol}</td>
+                            <td className="px-6 py-2.5 font-mono text-slate-600">{emp.national_id}</td>
+                            <td className="px-6 py-2.5 text-slate-700">{emp.role}</td>
                             <td className="px-6 py-2.5 text-right font-medium text-slate-800">
-                              ${emp.sueldo.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                              ${emp.salary.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                             </td>
                             <td className="px-6 py-2.5 text-center text-slate-600">
                               <span className="text-emerald-700 font-medium">
-                                {emp.asistencias}
+                                {emp.attendances}
                               </span>{' '}
-                              / <span className="text-red-600 font-medium">{emp.faltas}</span>
+                              / <span className="text-red-600 font-medium">{emp.absences}</span>
                             </td>
                             <td className="px-6 py-2.5 text-center text-slate-600">
-                              {emp.antiguedad} años
+                              {emp.seniority} yrs
                             </td>
                             <td className="px-6 py-2.5 text-center text-slate-600">
-                              {emp.edad} años
+                              {emp.age} yrs
                             </td>
                           </tr>
                         ))

@@ -51,12 +51,12 @@ export const BranchEmployeesSection: React.FC<BranchEmployeesSectionProps> = ({
           </figure>
           <div>
             <h3 id="employees-section-heading" className="text-sm font-bold text-slate-900">
-              Nómina de Empleados ({employees.length} activos)
+              Staff Roster ({employees.length} active)
             </h3>
             <p className="text-xs text-slate-500">
               {isExpanded
-                ? 'Haz clic para colapsar la nómina'
-                : 'Sección colapsada por defecto. Haz clic para expandir y consultar.'}
+                ? 'Click to collapse staff roster'
+                : 'Collapsed by default. Click to expand and review.'}
             </p>
           </div>
         </div>
@@ -72,7 +72,7 @@ export const BranchEmployeesSection: React.FC<BranchEmployeesSectionProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-md shadow-xs transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Contratar Empleado</span>
+              <span>Hire Employee</span>
             </button>
           )}
           <span className="p-1 rounded-md text-slate-400">
@@ -88,19 +88,19 @@ export const BranchEmployeesSection: React.FC<BranchEmployeesSectionProps> = ({
       {isExpanded && (
         <div id="employees-table-container" className="border-t border-slate-100 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <caption className="sr-only">Nómina activa de empleados de la sucursal</caption>
+            <caption className="sr-only">Active staff roster for this branch</caption>
             <thead className="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
               <tr>
-                <th scope="col" className="px-6 py-3">Nombre</th>
-                <th scope="col" className="px-6 py-3">DNI</th>
-                <th scope="col" className="px-6 py-3">Rol</th>
-                <th scope="col" className="px-6 py-3">Sueldo</th>
-                <th scope="col" className="px-6 py-3">Asistencias / Faltas</th>
-                <th scope="col" className="px-6 py-3">Antigüedad</th>
-                <th scope="col" className="px-6 py-3">Edad</th>
+                <th scope="col" className="px-6 py-3">Name</th>
+                <th scope="col" className="px-6 py-3">ID Number</th>
+                <th scope="col" className="px-6 py-3">Role</th>
+                <th scope="col" className="px-6 py-3">Salary</th>
+                <th scope="col" className="px-6 py-3">Attendances / Absences</th>
+                <th scope="col" className="px-6 py-3">Seniority</th>
+                <th scope="col" className="px-6 py-3">Age</th>
                 {isBranchManager && (
                   <th scope="col" className="px-6 py-3 text-right">
-                    Acciones
+                    Actions
                   </th>
                 )}
               </tr>
@@ -109,32 +109,32 @@ export const BranchEmployeesSection: React.FC<BranchEmployeesSectionProps> = ({
               {employees.length === 0 ? (
                 <tr>
                   <td colSpan={isBranchManager ? 8 : 7} className="px-6 py-6 text-center text-slate-400">
-                    No hay empleados activos en esta sucursal.
+                    No active employees registered in this branch.
                   </td>
                 </tr>
               ) : (
                 employees.map((emp) => (
                   <tr key={emp.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-6 py-3 font-semibold text-slate-900">{emp.nombre}</td>
-                    <td className="px-6 py-3 font-mono text-slate-600">{emp.dni}</td>
-                    <td className="px-6 py-3 text-slate-700">{emp.rol}</td>
+                    <td className="px-6 py-3 font-semibold text-slate-900">{emp.name}</td>
+                    <td className="px-6 py-3 font-mono text-slate-600">{emp.national_id}</td>
+                    <td className="px-6 py-3 text-slate-700">{emp.role}</td>
                     <td className="px-6 py-3 font-medium text-slate-800">
-                      ${emp.sueldo.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                      ${emp.salary.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-3 text-slate-600">
-                      <span className="text-emerald-700 font-medium">{emp.asistencias}</span> /{' '}
-                      <span className="text-red-600 font-medium">{emp.faltas}</span>
+                      <span className="text-emerald-700 font-medium">{emp.attendances}</span> /{' '}
+                      <span className="text-red-600 font-medium">{emp.absences}</span>
                     </td>
-                    <td className="px-6 py-3 text-slate-600">{emp.antiguedad} años</td>
-                    <td className="px-6 py-3 text-slate-600">{emp.edad} años</td>
+                    <td className="px-6 py-3 text-slate-600">{emp.seniority} yrs</td>
+                    <td className="px-6 py-3 text-slate-600">{emp.age} yrs</td>
                     {isBranchManager && (
                       <td className="px-6 py-3 text-right space-x-2">
                         <button
                           type="button"
                           onClick={() => onOpenEdit(emp)}
                           className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
-                          title={`Editar empleado ${emp.nombre}`}
-                          aria-label={`Editar empleado ${emp.nombre}`}
+                          title={`Edit employee ${emp.name}`}
+                          aria-label={`Edit employee ${emp.name}`}
                         >
                           <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -142,8 +142,8 @@ export const BranchEmployeesSection: React.FC<BranchEmployeesSectionProps> = ({
                           type="button"
                           onClick={() => onSelectDelete(emp)}
                           className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                          title={`Dar de baja lógicamente a ${emp.nombre}`}
-                          aria-label={`Dar de baja lógicamente a ${emp.nombre}`}
+                          title={`Soft-delete employee ${emp.name}`}
+                          aria-label={`Soft-delete employee ${emp.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>

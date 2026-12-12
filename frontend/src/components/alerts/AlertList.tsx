@@ -24,13 +24,13 @@ export const AlertList: React.FC<AlertListProps> = ({
   onClearFilters,
 }) => {
   return (
-    <section aria-label="Listado de alertas activas" className="space-y-4">
+    <section aria-label="Active alerts list" className="space-y-4">
       <header className="flex items-center justify-between px-1">
         <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-          Alertas Detectadas ({alerts.length})
+          Detected Alerts ({alerts.length})
         </h3>
         <p className="text-xs font-medium text-slate-500 m-0">
-          Prioridad por gravedad: 1° Roja → 2° Naranja → 3° Amarilla
+          Severity priority: 1. Red → 2. Orange → 3. Yellow
         </p>
       </header>
 
@@ -44,7 +44,7 @@ export const AlertList: React.FC<AlertListProps> = ({
             className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-600"
             aria-hidden="true"
           />
-          <p className="m-0">Cargando centro de alertas...</p>
+          <p className="m-0">Loading alerts center...</p>
         </section>
       ) : alerts.length === 0 ? (
         <AlertEmptyState

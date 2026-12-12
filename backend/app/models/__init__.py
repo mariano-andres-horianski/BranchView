@@ -1,19 +1,19 @@
 from app.db.base import Base
-from app.models.usuario import Usuario
-from app.models.sucursal import Sucursal
+from app.models.user import User
+from app.models.branch import Branch
 from app.models.stock import Stock
-from app.models.empleado import Empleado
-from app.models.alerta import Alerta
-from app.models.alerta_sucursal import AlertaSucursal
-from app.models.finanzas_mensuales import FinanzasMensuales
+from app.models.employee import Employee
+from app.models.alert import Alert
+from app.models.branch_alert import BranchAlert
+from app.models.monthly_finance import MonthlyFinance
 
 __all__ = [
     "Base",
-    "Usuario",
-    "Sucursal",
+    "User",
+    "Branch",
     "Stock",
-    "Empleado",
-    "Alerta",
-    "AlertaSucursal",
-    "FinanzasMensuales",
+    "Employee",
+    "Alert",
+    "BranchAlert",
+    "MonthlyFinance",
 ]

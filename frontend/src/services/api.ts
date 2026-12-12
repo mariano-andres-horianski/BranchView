@@ -17,16 +17,16 @@ const rawUrl = (import.meta.env.VITE_API_URL || '').trim();
 
 function getApiBaseUrl(): string {
   if (!rawUrl) {
-    // Por defecto usa '/api' (proxy en desarrollo Vite y Nginx en Docker)
+    // Default to '/api' (Vite dev proxy and Docker Nginx proxy)
     return '/api';
   }
-  // Elimina barras finales accidentales
+  // Remove accidental trailing slashes
   const cleanUrl = rawUrl.replace(/\/+$/, '');
-  // Si ya termina en /api, se usa directamente
+  // Use directly if it already ends with /api
   if (cleanUrl.endsWith('/api')) {
     return cleanUrl;
   }
-  // Si se proporcionó la URL base sin /api (ej: https://branchview.onrender.com), se concatena /api
+  // If a base URL without /api was provided (e.g. https://branchview.onrender.com), append /api
   return `${cleanUrl}/api`;
 }
 
@@ -78,7 +78,7 @@ export const apiService = {
 
   // Branches
   branches: {
-    getAll: async (params?: { q?: string; filter_type?: 'todas' | 'operativas' | 'con_alerta' }) => {
+    getAll: async (params?: { q?: string; filter_type?: 'all' | 'operational' | 'with_alerts' }) => {
       const res = await api.get<Branch[]>('/branches', { params });
       return res.data;
     },
@@ -99,12 +99,12 @@ export const apiService = {
       return res.data;
     },
     create: async (data: {
-      direccion: string;
-      id_gerente?: number | null;
-      ventas_mes: number;
-      ventas_anio: number;
-      ganancias_netas_mes: number;
-      ganancias_netas_anio: number;
+      address: string;
+      manager_id?: number | null;
+      monthly_sales: number;
+      annual_sales: number;
+      monthly_net_profit: number;
+      annual_net_profit: number;
     }) => {
       const res = await api.post<Branch>('/branches', data);
       return res.data;
@@ -121,8 +121,8 @@ export const apiService = {
       const res = await api.get<StockItem[]>(`/branches/${branchId}/stock`);
       return res.data;
     },
-    updateQuantity: async (branchId: number, stockId: number, cantidad: number) => {
-      const res = await api.put<StockItem>(`/branches/${branchId}/stock/${stockId}`, { cantidad });
+    updateQuantity: async (branchId: number, stockId: number, quantity: number) => {
+      const res = await api.put<StockItem>(`/branches/${branchId}/stock/${stockId}`, { quantity });
       return res.data;
     },
   },
@@ -142,11 +142,11 @@ export const apiService = {
     updateCurrent: async (
       branchId: number,
       data: {
-        ventas: number;
-        costo_ventas: number;
-        gastos_operativos: number;
-        anio?: number;
-        mes?: number;
+        sales: number;
+        cost_of_sales: number;
+        operating_expenses: number;
+        year?: number;
+        month?: number;
       }
     ) => {
       const res = await api.put<MonthlyFinance>(`/branches/${branchId}/finances/current`, data);
@@ -155,12 +155,12 @@ export const apiService = {
     update: async (
       branchId: number,
       data: {
-        ventas_mes: number;
-        costo_ventas_mes?: number;
-        gastos_operativos_mes?: number;
-        ventas_anio?: number;
-        ganancias_netas_mes?: number;
-        ganancias_netas_anio?: number;
+        monthly_sales: number;
+        monthly_cost_of_sales?: number;
+        monthly_operating_expenses?: number;
+        annual_sales?: number;
+        monthly_net_profit?: number;
+        annual_net_profit?: number;
       }
     ) => {
       const res = await api.put<BranchFinances>(`/branches/${branchId}/finances`, data);
@@ -174,11 +174,11 @@ export const apiService = {
       const res = await api.get<Employee[]>(`/branches/${branchId}/employees`);
       return res.data;
     },
-    create: async (branchId: number, data: Omit<Employee, 'id' | 'id_sucursal' | 'activo'>) => {
+    create: async (branchId: number, data: Omit<Employee, 'id' | 'branch_id' | 'is_active'>) => {
       const res = await api.post<Employee>(`/branches/${branchId}/employees`, data);
       return res.data;
     },
-    update: async (id: number, data: Omit<Employee, 'id' | 'id_sucursal' | 'activo'>) => {
+    update: async (id: number, data: Omit<Employee, 'id' | 'branch_id' | 'is_active'>) => {
       const res = await api.put<Employee>(`/employees/${id}`, data);
       return res.data;
     },
@@ -198,7 +198,7 @@ export const apiService = {
       const res = await api.get<Alert>(`/alerts/${id}`);
       return res.data;
     },
-    createManual: async (data: { gravedad: string; mensaje: string; detalle: string }) => {
+    createManual: async (data: { severity: string; message: string; detail: string }) => {
       const res = await api.post<Alert>('/alerts', data);
       return res.data;
     },

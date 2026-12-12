@@ -1,68 +1,77 @@
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
+
 class MonthlyFinanceBase(BaseModel):
-    anio: int = Field(..., ge=2000, le=2100)
-    mes: int = Field(..., ge=1, le=12)
-    ventas: float = Field(..., ge=0)
-    costo_ventas: float = Field(..., ge=0)
-    gastos_operativos: float = Field(..., ge=0)
+    year: int = Field(..., ge=2000, le=2100)
+    month: int = Field(..., ge=1, le=12)
+    sales: float = Field(..., ge=0)
+    cost_of_sales: float = Field(..., ge=0)
+    operating_expenses: float = Field(..., ge=0)
+
 
 class MonthlyFinanceCreate(MonthlyFinanceBase):
     pass
 
+
 class MonthlyFinanceUpdate(BaseModel):
-    ventas: float = Field(..., ge=0)
-    costo_ventas: float = Field(..., ge=0)
-    gastos_operativos: float = Field(..., ge=0)
-    anio: Optional[int] = None
-    mes: Optional[int] = None
+    sales: float = Field(..., ge=0)
+    cost_of_sales: float = Field(..., ge=0)
+    operating_expenses: float = Field(..., ge=0)
+    year: Optional[int] = None
+    month: Optional[int] = None
+
 
 class MonthlyFinanceResponse(BaseModel):
     id: int
-    id_sucursal: int
-    anio: int
-    mes: int
-    mes_label: str
-    ventas: float
-    costo_ventas: float
-    gastos_operativos: float
-    ganancias_brutas: float
-    ganancias_netas: float
-    margen_bruto: float
-    margen_neto: float
+    branch_id: int
+    year: int
+    month: int
+    month_label: str
+    sales: float
+    cost_of_sales: float
+    operating_expenses: float
+    gross_profit: float
+    net_profit: float
+    gross_margin: float
+    net_margin: float
 
     class Config:
         from_attributes = True
 
+
 class FinanceSummaryMetric(BaseModel):
-    mes_label: str
-    valor: float
+    month_label: str
+    value: float
+
 
 class FinanceSummaryResponse(BaseModel):
-    mejor_mes_ventas: Optional[FinanceSummaryMetric] = None
-    peor_mes_ventas: Optional[FinanceSummaryMetric] = None
-    mejor_mes_ganancias: Optional[FinanceSummaryMetric] = None
-    peor_mes_ganancias: Optional[FinanceSummaryMetric] = None
-    promedio_ventas: float = 0.0
-    promedio_ganancias: float = 0.0
-    crecimiento_ventas_pct: float = 0.0
+    best_sales_month: Optional[FinanceSummaryMetric] = None
+    worst_sales_month: Optional[FinanceSummaryMetric] = None
+    best_profit_month: Optional[FinanceSummaryMetric] = None
+    worst_profit_month: Optional[FinanceSummaryMetric] = None
+    average_sales: float = 0.0
+    average_profit: float = 0.0
+    sales_growth_pct: float = 0.0
+
 
 class BranchFinanceHistoryResponse(BaseModel):
     history: List[MonthlyFinanceResponse]
     summary: FinanceSummaryResponse
 
+
 # Comparative Analytics
 class ComparativeBranchTotal(BaseModel):
     id: int
-    direccion: str
-    ventas_total: float
-    ganancias_netas_total: float
-    margen_neto_promedio: float
-    margen_bruto_promedio: float
+    address: str
+    total_sales: float
+    total_net_profit: float
+    average_net_margin: float
+    average_gross_margin: float
+
 
 class ComparativeAnalyticsResponse(BaseModel):
-    time_series_ventas: List[Dict[str, Any]]
-    time_series_ganancias: List[Dict[str, Any]]
+    sales_time_series: List[Dict[str, Any]]
+    profit_time_series: List[Dict[str, Any]]
     branch_totals: List[ComparativeBranchTotal]
     ranking: List[ComparativeBranchTotal]

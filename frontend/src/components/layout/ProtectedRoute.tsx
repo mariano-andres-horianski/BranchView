@@ -14,7 +14,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">
-        Verificando sesión...
+        Verifying session...
       </div>
     );
   }
@@ -23,8 +23,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRole && user.rol !== allowedRole) {
-    if (user.rol === 'supervisor') {
+  if (allowedRole && user.role !== allowedRole) {
+    if (user.role === 'supervisor') {
       return <Navigate to="/branches" replace />;
     } else {
       return <Navigate to="/dashboard" replace />;

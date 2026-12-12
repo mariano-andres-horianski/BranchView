@@ -2,25 +2,26 @@ from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 from app.db.base import Base
 
+
 class Stock(Base):
     __tablename__ = "stock"
 
     id = Column(Integer, primary_key=True, index=True)
-    nombre_producto = Column(String(150), nullable=False)
-    cantidad = Column(Integer, default=0, nullable=False)
-    stock_seguridad = Column(Integer, default=0, nullable=False)
-    id_sucursal = Column(Integer, ForeignKey("sucursal.id", ondelete="CASCADE"), nullable=False)
+    product_name = Column(String(150), nullable=False)
+    quantity = Column(Integer, default=0, nullable=False)
+    safety_stock = Column(Integer, default=0, nullable=False)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
 
-    sucursal = relationship("Sucursal", back_populates="stock_items")
+    branch = relationship("Branch", back_populates="stock_items")
 
     @property
-    def estado(self) -> str:
-        if self.cantidad >= self.stock_seguridad:
+    def status(self) -> str:
+        if self.quantity >= self.safety_stock:
             return "normal"
-        elif self.cantidad > 0:
-            return "bajo"
+        elif self.quantity > 0:
+            return "low"
         else:
-            return "agotado"
+            return "out_of_stock"
 
     def __repr__(self):
-        return f"<Stock {self.nombre_producto}: {self.cantidad}/{self.stock_seguridad} ({self.estado})>"
+        return f"<Stock {self.product_name}: {self.quantity}/{self.safety_stock} ({self.status})>"

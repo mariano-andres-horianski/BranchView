@@ -2,9 +2,9 @@ import React, { useId } from 'react';
 import { Modal } from '../common/Modal';
 
 export interface AlertFormData {
-  gravedad: 'roja' | 'naranja' | 'amarilla';
-  mensaje: string;
-  detalle: string;
+  severity: 'red' | 'orange' | 'yellow';
+  message: string;
+  detail: string;
 }
 
 interface CreateManualAlertModalProps {
@@ -22,68 +22,68 @@ export const CreateManualAlertModal: React.FC<CreateManualAlertModalProps> = ({
   onChange,
   onSubmit,
 }) => {
-  const gravedadId = useId();
-  const mensajeId = useId();
-  const detalleId = useId();
+  const severityId = useId();
+  const messageId = useId();
+  const detailId = useId();
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Crear Alerta Operativa Manual"
+      title="Create Manual Operational Alert"
       maxWidth="lg"
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <fieldset className="space-y-4 border-0 p-0 m-0">
-          <legend className="sr-only">Formulario de registro de alerta operativa</legend>
+          <legend className="sr-only">Operational alert registration form</legend>
 
           <div>
-            <label htmlFor={gravedadId} className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Gravedad *
+            <label htmlFor={severityId} className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Severity *
             </label>
             <select
-              id={gravedadId}
-              value={form.gravedad}
+              id={severityId}
+              value={form.severity}
               onChange={(e) =>
                 onChange({
                   ...form,
-                  gravedad: e.target.value as 'roja' | 'naranja' | 'amarilla',
+                  severity: e.target.value as 'red' | 'orange' | 'yellow',
                 })
               }
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
             >
-              <option value="amarilla">Amarilla — Advertencia / Mantenimiento preventivo</option>
-              <option value="naranja">Naranja — Importante / Afectación parcial de servicio</option>
-              <option value="roja">Roja — Crítica / Emergencia operativa (robo, rotura caño, etc.)</option>
+              <option value="yellow">Yellow — Warning / Preventive maintenance</option>
+              <option value="orange">Orange — High / Partial service disruption</option>
+              <option value="red">Red — Critical / Operational emergency (breakage, outage, security)</option>
             </select>
           </div>
 
           <div>
-            <label htmlFor={mensajeId} className="block text-xs font-semibold text-slate-700 mb-1">
-              Título o Mensaje Resumido *
+            <label htmlFor={messageId} className="block text-xs font-semibold text-slate-700 mb-1">
+              Summary Title or Message *
             </label>
             <input
-              id={mensajeId}
+              id={messageId}
               type="text"
               required
-              placeholder="Ej: Rotura de cañería en barra de cocina"
-              value={form.mensaje}
-              onChange={(e) => onChange({ ...form, mensaje: e.target.value })}
+              placeholder="e.g. Broken water pipe at kitchen bar"
+              value={form.message}
+              onChange={(e) => onChange({ ...form, message: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor={detalleId} className="block text-xs font-semibold text-slate-700 mb-1">
-              Detalle Extenso del Incidente *
+            <label htmlFor={detailId} className="block text-xs font-semibold text-slate-700 mb-1">
+              Full Incident Details *
             </label>
             <textarea
-              id={detalleId}
+              id={detailId}
               required
               rows={4}
-              placeholder="Describa con precisión lo ocurrido, medidas inmediatas adoptadas y seguimiento requerido..."
-              value={form.detalle}
-              onChange={(e) => onChange({ ...form, detalle: e.target.value })}
+              placeholder="Describe accurately what happened, immediate actions taken, and required follow-up..."
+              value={form.detail}
+              onChange={(e) => onChange({ ...form, detail: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>
@@ -95,13 +95,13 @@ export const CreateManualAlertModal: React.FC<CreateManualAlertModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
           >
-            Cancelar
+            Cancel
           </button>
           <button
             type="submit"
             className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors"
           >
-            Publicar Alerta Manual
+            Publish Manual Alert
           </button>
         </footer>
       </form>

@@ -26,48 +26,48 @@ interface TourContextType {
 export const TOUR_STEPS: TourStep[] = [
   {
     id: 'welcome',
-    title: 'Bienvenido al Panel de Supervisión',
+    title: 'Welcome to the Supervisor Hub',
     content:
-      'Como supervisor, tienes acceso global al control de todas las sucursales de la cadena, con visibilidad de sus finanzas, stock de insumos y alertas operativas en tiempo real.',
+      'As a supervisor, you have network-wide oversight of all branches, with real-time visibility into financials, supply stock, and operational alerts.',
     iconName: 'Sparkles',
   },
   {
     id: 'search-filters',
-    title: 'Búsqueda Rápida y Filtros',
+    title: 'Quick Search & Filters',
     content:
-      'Usa este panel para filtrar sucursales operativas, ver la nómina completa o enfocarte rápidamente en aquellas con alertas activas. También puedes buscar por dirección o nombre de gerente.',
+      'Use this panel to filter operational branches, view the entire network (including closed branches), or quickly focus on those with active alerts. You can also search by address or manager name.',
     targetSelector: '[data-tour="search-filters"]',
     iconName: 'Filter',
   },
   {
     id: 'branch-card',
-    title: 'Métricas de Sucursal y Salud Financiera',
+    title: 'Branch Metrics & Financial Health',
     content:
-      'Cada tarjeta resume la facturación del mes y el Margen Neto. El indicador visual se adapta automáticamente: verde (saludable ≥ 10%), amarillo/naranja (< 10%) o rojo crítico (ganancia nula o negativa).',
+      'Each card summarizes monthly revenue and Net Margin. The status indicator adapts automatically: green (healthy >= 10%), amber/orange (< 10%), or critical red (zero or negative profit).',
     targetSelector: '[data-tour="branch-card"]',
     iconName: 'TrendingUp',
   },
   {
     id: 'compare-mode',
-    title: 'Comparativa Multi-Sucursal',
+    title: 'Multi-Branch Comparison',
     content:
-      'Marca 2 o más sucursales mediante sus casillas de verificación y presiona "Comparar Sucursales" para abrir el tablero comparativo con gráficos analíticos interactivos y rankings de facturación.',
+      'Check 2 or more branches and click "Compare Branches" to open the comparative dashboard with interactive analytics charts and revenue rankings.',
     targetSelector: '[data-tour="compare-mode"]',
     iconName: 'CheckSquare',
   },
   {
     id: 'alerts-link',
-    title: 'Monitoreo de Alertas Operativas',
+    title: 'Operational Alerts Monitoring',
     content:
-      'Accede a la sección de Alertas desde la barra lateral para gestionar roturas de infraestructura, faltantes de stock y desvíos de rentabilidad. Las alertas financieras se auto-resuelven cuando la sucursal se recupera.',
+      'Open the Alerts center from the sidebar to review infrastructure incidents, stock shortages, and profitability deviations. Automated alerts resolve automatically once the branch recovers.',
     targetSelector: '[data-tour="alerts-link"]',
     iconName: 'AlertTriangle',
   },
   {
     id: 'add-branch',
-    title: 'Gestión y Creación de Sucursales',
+    title: 'Branch Management & Creation',
     content:
-      'Puedes dar de alta nuevas sucursales asignándoles un gerente, o entrar a "Ver Dashboard" en cada sucursal para auditar su historial financiero de 24 meses y nómina de empleados.',
+      'You can create new branches and assign a manager, or open "View Dashboard" on any branch to audit its 24-month financial history and active staff roster.',
     targetSelector: '[data-tour="add-branch"]',
     iconName: 'Building2',
   },
@@ -83,11 +83,11 @@ export const TourProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Check if tour should be automatically suggested on login
   useEffect(() => {
-    if (isAuthenticated && user && user.rol === 'supervisor') {
+    if (isAuthenticated && user && user.role === 'supervisor') {
       const tourKey = `branchview_tour_dismissed_${user.id}`;
       const isDismissed = localStorage.getItem(tourKey);
 
-      // If user is 'tour', always suggest it on clean login unless already active
+      // If user is 'tour', always suggest it on clean login unless already dismissed
       if (user.username === 'tour' && !isDismissed) {
         setIsWelcomeOpen(true);
       }

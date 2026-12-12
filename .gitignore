@@ -129,9 +129,10 @@ temp/
 *.sublime-workspace
 .qodo/
 .neon/
+.serena/
 
 # Local AI prompt templates (kept local only)
-docs/prompt-*.md
+docs/*-prompt.md
 
 # ------------------------------------------------------------------------------
 # 7. OS Generated Files

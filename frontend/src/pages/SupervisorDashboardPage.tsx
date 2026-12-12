@@ -17,23 +17,23 @@ import { apiService } from '../services/api';
 import { Branch, ManagerUser } from '../types';
 
 export const SupervisorDashboardPage: React.FC = () => {
-  // Datos y filtros principales
+  // Primary data and filters
   const [branches, setBranches] = useState<Branch[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<BranchFilterType>('operativas');
+  const [filterType, setFilterType] = useState<BranchFilterType>('operational');
   const [isLoading, setIsLoading] = useState(true);
 
-  // Estado del modal de alta
+  // Create branch modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [managers, setManagers] = useState<ManagerUser[]>([]);
   const [isSubmittingBranch, setIsSubmittingBranch] = useState(false);
 
-  // Estado del diálogo de confirmación de baja lógica
+  // Soft-delete confirmation dialog state
   const [branchToDelete, setBranchToDelete] = useState<Branch | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Feedback al usuario
+  // User feedback toast
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const navigate = useNavigate();
@@ -54,7 +54,7 @@ export const SupervisorDashboardPage: React.FC = () => {
       });
       setBranches(data);
     } catch {
-      showToast('Error al cargar las sucursales', 'error');
+      showToast('Failed to load branches', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -75,32 +75,32 @@ export const SupervisorDashboardPage: React.FC = () => {
       setManagers(managersList);
       setIsAddModalOpen(true);
     } catch {
-      showToast('Error al cargar la lista de gerentes', 'error');
+      showToast('Failed to load managers list', 'error');
     }
   };
 
   const handleCreateBranch = async (formData: CreateBranchFormData) => {
-    if (!formData.direccion.trim()) {
-      showToast('Debe ingresar la dirección de la sucursal', 'error');
+    if (!formData.address.trim()) {
+      showToast('Please enter the branch address', 'error');
       return;
     }
 
     setIsSubmittingBranch(true);
     try {
       await apiService.branches.create({
-        direccion: formData.direccion.trim(),
-        id_gerente: formData.id_gerente ? Number(formData.id_gerente) : null,
-        ventas_mes: Number(formData.ventas_mes),
-        ventas_anio: Number(formData.ventas_anio),
-        ganancias_netas_mes: Number(formData.ganancias_netas_mes),
-        ganancias_netas_anio: Number(formData.ganancias_netas_anio),
+        address: formData.address.trim(),
+        manager_id: formData.manager_id ? Number(formData.manager_id) : null,
+        monthly_sales: Number(formData.monthly_sales),
+        annual_sales: Number(formData.annual_sales),
+        monthly_net_profit: Number(formData.monthly_net_profit),
+        annual_net_profit: Number(formData.annual_net_profit),
       });
 
-      showToast('Sucursal creada exitosamente');
+      showToast('Branch created successfully');
       setIsAddModalOpen(false);
       await loadBranches();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al crear la sucursal', 'error');
+      showToast(err.response?.data?.detail || 'Failed to create branch', 'error');
     } finally {
       setIsSubmittingBranch(false);
     }
@@ -112,12 +112,12 @@ export const SupervisorDashboardPage: React.FC = () => {
     setIsDeleting(true);
     try {
       await apiService.branches.delete(branchToDelete.id);
-      showToast(`Sucursal ${branchToDelete.direccion} eliminada lógicamente`);
+      showToast(`Branch ${branchToDelete.address} soft-deleted`);
       setBranchToDelete(null);
       setSelectedBranchIds((prev) => prev.filter((id) => id !== branchToDelete.id));
       await loadBranches();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al eliminar la sucursal', 'error');
+      showToast(err.response?.data?.detail || 'Failed to delete branch', 'error');
     } finally {
       setIsDeleting(false);
     }
@@ -130,7 +130,7 @@ export const SupervisorDashboardPage: React.FC = () => {
   };
 
   const activeBranches = useMemo(
-    () => branches.filter((b) => b.activa),
+    () => branches.filter((b) => b.is_active),
     [branches]
   );
 
@@ -161,8 +161,8 @@ export const SupervisorDashboardPage: React.FC = () => {
   return (
     <main className="min-h-screen pb-16">
       <Header
-        title="Gestión de Sucursales"
-        subtitle="Supervisión global, auditoría y análisis comparativo"
+        title="Branch Management"
+        subtitle="Network-wide supervision, auditing, and comparative analytics"
         actions={
           <button
             type="button"
@@ -171,13 +171,13 @@ export const SupervisorDashboardPage: React.FC = () => {
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Agregar Sucursal</span>
+            <span>Add Branch</span>
           </button>
         }
       />
 
       <div className="max-w-7xl mx-auto px-6 sm:px-8 mt-8 space-y-6">
-        {/* Barra de búsqueda y filtros rápidos */}
+        {/* Search bar and quick filters */}
         <BranchFilters
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -187,7 +187,7 @@ export const SupervisorDashboardPage: React.FC = () => {
           onFilterChange={setFilterType}
         />
 
-        {/* Barra de selección y comparador */}
+        {/* Selection and comparison bar */}
         <BranchSelectionBar
           selectedCount={selectedBranchIds.length}
           activeBranchesCount={activeBranches.length}
@@ -196,11 +196,11 @@ export const SupervisorDashboardPage: React.FC = () => {
           onActionClick={handleActionClick}
         />
 
-        {/* Sección de listado / cuadrícula de sucursales */}
-        <section aria-label="Catálogo de sucursales">
+        {/* Branch grid */}
+        <section aria-label="Branch directory">
           {isLoading ? (
             <p className="py-20 text-center text-sm text-slate-500">
-              Cargando sucursales...
+              Loading branches...
             </p>
           ) : branches.length === 0 ? (
             <BranchEmptyState />
@@ -222,7 +222,7 @@ export const SupervisorDashboardPage: React.FC = () => {
         </section>
       </div>
 
-      {/* Modal: Agregar Sucursal */}
+      {/* Modal: Add Branch */}
       <CreateBranchModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -231,18 +231,18 @@ export const SupervisorDashboardPage: React.FC = () => {
         isSubmitting={isSubmittingBranch}
       />
 
-      {/* Modal: Confirmación de Baja Lógica */}
+      {/* Modal: Soft-Delete Confirmation */}
       <ConfirmDialog
         isOpen={!!branchToDelete}
         onClose={() => setBranchToDelete(null)}
         onConfirm={handleDeleteConfirm}
-        title="Eliminar Sucursal"
-        message={`¿Seguro que deseas eliminar la sucursal "${branchToDelete?.direccion}"? La eliminación será lógica y se conservará el historial en la base de datos.`}
-        confirmText="Eliminar lógicamente"
+        title="Delete Branch"
+        message={`Are you sure you want to delete branch "${branchToDelete?.address}"? This is a soft deletion and historical records will be preserved in the database.`}
+        confirmText="Confirm Soft Delete"
         isLoading={isDeleting}
       />
 
-      {/* Mensajes flotantes de feedback */}
+      {/* Toast feedback */}
       <Toast toast={toast} onClose={() => setToast(null)} />
     </main>
   );

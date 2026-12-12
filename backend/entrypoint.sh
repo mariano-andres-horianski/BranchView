@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-echo "Esperando a que la base de datos esté lista..."
+echo "Waiting for database to be ready..."
 until python -c "
 import sys, psycopg2, os
 from urllib.parse import urlparse
@@ -22,15 +22,15 @@ try:
 except Exception as e:
     sys.exit(1)
 "; do
-  echo "PostgreSQL no disponible todavía. Esperando 1 segundo..."
+  echo "PostgreSQL not available yet. Waiting 1 second..."
   sleep 1
 done
 
-echo "Ejecutando migraciones de base de datos..."
+echo "Running database migrations..."
 alembic upgrade head
 
-echo "Ejecutando seed de datos iniciales..."
+echo "Running initial data seed..."
 python seed.py
 
-echo "Iniciando servidor FastAPI en puerto 8000..."
+echo "Starting FastAPI server on port 8000..."
 exec uvicorn app.main:app --host 0.0.0.0 --port 8000

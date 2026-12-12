@@ -58,14 +58,14 @@ export const OnboardingTour: React.FC = () => {
   const activeStep = steps[currentStep];
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  // Asegurar que si el tour está activo y el paso requiere un selector en /branches, estemos en esa ruta
+  // Ensure we navigate to /branches when a step targets an element on that route
   useEffect(() => {
     if (isTourActive && activeStep?.targetSelector && location.pathname !== '/branches') {
       navigate('/branches');
     }
   }, [isTourActive, activeStep, location.pathname, navigate]);
 
-  // Actualizar posición y spotlight del elemento objetivo
+  // Update target element position and spotlight rectangle
   const updatePosition = useCallback(() => {
     if (!isTourActive || !activeStep || !activeStep.targetSelector) {
       setTargetRect(null);
@@ -94,12 +94,12 @@ export const OnboardingTour: React.FC = () => {
 
     setTargetRect(currentTarget);
 
-    // Dimensiones del popover
+    // Popover dimensions
     const popoverWidth = Math.min(480, window.innerWidth - 32);
     const popoverHeight = 310;
     const padding = 12;
 
-    // Caso especial: Elementos en la barra lateral izquierda (Sidebar)
+    // Special case: items in the left sidebar
     const isSidebarItem = currentTarget.left < 220 && window.innerWidth - currentTarget.right >= popoverWidth + 24;
     if (isSidebarItem) {
       setPopoverPlacement('right');
@@ -109,7 +109,7 @@ export const OnboardingTour: React.FC = () => {
       return;
     }
 
-    // Posicionamiento vertical (arriba o abajo del elemento)
+    // Vertical positioning (above or below the target element)
     const spaceBelow = window.innerHeight - (currentTarget.bottom + padding);
     const spaceAbove = currentTarget.top - padding;
 
@@ -127,13 +127,13 @@ export const OnboardingTour: React.FC = () => {
       placement = 'bottom';
     }
 
-    let left = Math.max(16, Math.min(currentTarget.left, window.innerWidth - popoverWidth - 16));
+    const left = Math.max(16, Math.min(currentTarget.left, window.innerWidth - popoverWidth - 16));
 
     setPopoverPlacement(placement);
     setPopoverCoords({ top, left });
   }, [isTourActive, activeStep]);
 
-  // Ejecutar reposicionamiento al cambiar paso o redimensionar
+  // Reposition on step change or window resize/scroll
   useEffect(() => {
     if (!isTourActive || !activeStep) {
       setTargetRect(null);
@@ -141,7 +141,7 @@ export const OnboardingTour: React.FC = () => {
       return;
     }
 
-    // Centrar en pantalla suavemente el elemento objetivo si existe
+    // Smoothly scroll target element into center of viewport if present
     if (activeStep.targetSelector) {
       const targetEl = document.querySelector(activeStep.targetSelector) as HTMLElement | null;
       if (targetEl) {
@@ -149,7 +149,7 @@ export const OnboardingTour: React.FC = () => {
       }
     }
 
-    // Actualización inmediata y retardada (para esperar el scrollIntoView)
+    // Immediate and delayed update (wait for scrollIntoView to settle)
     updatePosition();
     const timeoutId = setTimeout(updatePosition, 350);
 
@@ -163,7 +163,7 @@ export const OnboardingTour: React.FC = () => {
     };
   }, [isTourActive, currentStep, activeStep, updatePosition]);
 
-  // Navegación por teclado
+  // Keyboard navigation
   useEffect(() => {
     if (!isTourActive) return;
 
@@ -181,7 +181,7 @@ export const OnboardingTour: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isTourActive, currentStep, nextStep, prevStep, skipTour]);
 
-  // 1. Modal de Bienvenida (con tipografía grande y clara)
+  // 1. Welcome Modal
   if (isWelcomeOpen) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200">
@@ -192,25 +192,25 @@ export const OnboardingTour: React.FC = () => {
 
           <div className="text-center">
             <span className="inline-block px-3 py-1 bg-purple-50 text-purple-700 font-bold text-xs rounded-full uppercase tracking-wider mb-2 border border-purple-200/60">
-              Recorrido Interactivo
+              Interactive Walkthrough
             </span>
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              ¡Bienvenido a BranchView!
+              Welcome to BranchView!
             </h3>
           </div>
 
           <p className="text-base sm:text-lg text-slate-600 text-center mt-3 leading-relaxed">
-            Hemos preparado un <strong>tour guiado de 6 pasos</strong> para que descubras
-            las herramientas esenciales de supervisión: filtros rápidos, tarjetas de rentabilidad neta, comparativas multi-sucursal y gestión de alertas.
+            We have prepared a <strong>6-step guided tour</strong> to walk you through
+            essential supervision tools: quick filters, net margin cards, multi-branch comparisons, and alert management.
           </p>
 
           <div className="mt-6 p-4 bg-purple-50/70 border border-purple-200/80 rounded-2xl space-y-2 text-slate-700">
             <div className="flex items-center gap-2.5 font-bold text-sm sm:text-base text-purple-950">
               <Sparkles className="w-5 h-5 text-purple-600 shrink-0" />
-              <span>100% Interactivo, visual y opcional</span>
+              <span>100% Interactive, visual, and optional</span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 pl-7 leading-relaxed">
-              En cada paso se resaltará directamente el componente en pantalla. Puedes saltearlo, cerrarlo o reiniciarlo cuando quieras.
+              Each step highlights the relevant component directly on screen. You can skip, close, or restart it at any time.
             </p>
           </div>
 
@@ -223,7 +223,7 @@ export const OnboardingTour: React.FC = () => {
               className="w-5 h-5 text-purple-600 border-slate-300 rounded focus:ring-purple-500 cursor-pointer"
             />
             <label htmlFor="dontAskAgain" className="text-sm text-slate-600 select-none cursor-pointer font-medium">
-              No volver a preguntar al iniciar sesión
+              Do not ask again on sign in
             </label>
           </div>
 
@@ -233,14 +233,14 @@ export const OnboardingTour: React.FC = () => {
               onClick={() => closeWelcome(dontAskAgain)}
               className="w-full sm:w-1/2 py-3 px-5 rounded-xl border border-slate-300 text-slate-700 text-base font-semibold hover:bg-slate-100 transition-colors order-2 sm:order-1"
             >
-              Omitir por ahora
+              Skip for now
             </button>
             <button
               type="button"
               onClick={startTour}
               className="w-full sm:w-1/2 py-3 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-lg hover:shadow-purple-500/25 transition-all order-1 sm:order-2"
             >
-              <span>Comenzar Tour</span>
+              <span>Start Tour</span>
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
@@ -249,7 +249,7 @@ export const OnboardingTour: React.FC = () => {
     );
   }
 
-  // 2. Estado Activo del Tour
+  // 2. Active Tour State
   if (!isTourActive || !activeStep) {
     return null;
   }
@@ -261,10 +261,10 @@ export const OnboardingTour: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 pointer-events-none">
       {/* 
-        MÁSCARA SVG SPOTLIGHT:
-        Crea un recorte 100% transparente sobre el elemento objetivo,
-        dejándolo nítido y brillante con sus colores naturales,
-        mientras oscurece el resto de la pantalla al 78%.
+        SVG SPOTLIGHT MASK:
+        Creates a 100% transparent cutout over the target element,
+        keeping it sharp and bright with its natural colors,
+        while dimming the rest of the screen to 78%.
       */}
       <svg
         className="fixed inset-0 w-full h-full pointer-events-auto z-40 transition-all duration-300"
@@ -273,9 +273,9 @@ export const OnboardingTour: React.FC = () => {
       >
         <defs>
           <mask id="tour-spotlight-mask">
-            {/* Fondo blanco: oculta/oscurece todo el sitio */}
+            {/* White background: dims the entire site */}
             <rect x="0" y="0" width="100%" height="100%" fill="white" />
-            {/* Recorte negro: deja pasar el elemento objetivo 100% transparente y brillante */}
+            {/* Black cutout: reveals the target element 100% transparent */}
             {targetRect && (
               <rect
                 x={targetRect.left - padding}
@@ -289,7 +289,7 @@ export const OnboardingTour: React.FC = () => {
             )}
           </mask>
         </defs>
-        {/* Capa oscura con la máscara de corte aplicada */}
+        {/* Dark overlay with spotlight mask applied */}
         <rect
           x="0"
           y="0"
@@ -301,7 +301,7 @@ export const OnboardingTour: React.FC = () => {
         />
       </svg>
 
-      {/* MARCO ILUMINADO DEL ELEMENTO OBJETIVO */}
+      {/* HIGHLIGHTED FRAME AROUND TARGET ELEMENT */}
       {targetRect && (
         <div
           style={{
@@ -313,15 +313,15 @@ export const OnboardingTour: React.FC = () => {
           }}
           className="pointer-events-none z-40 rounded-2xl border-2 border-purple-400 ring-4 ring-purple-500/60 shadow-[0_0_50px_rgba(168,85,247,0.55)] transition-all duration-300 animate-pulse"
         >
-          {/* Badge superior distintivo sobre el elemento enfocado */}
+          {/* Top badge over the focused element */}
           <div className="absolute -top-3.5 left-4 flex items-center gap-1.5 px-3 py-0.5 bg-purple-600 text-white text-xs font-black rounded-full shadow-lg uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Paso {currentStep + 1}</span>
+            <span>Step {currentStep + 1}</span>
           </div>
         </div>
       )}
 
-      {/* TARJETA EXPLICATIVA (POPOVER) CON TIPOGRAFÍA GRANDE */}
+      {/* EXPLANATORY POPOVER CARD */}
       <div
         ref={popoverRef}
         style={
@@ -338,7 +338,7 @@ export const OnboardingTour: React.FC = () => {
             : 'fixed'
         }`}
       >
-        {/* Flechas indicadoras visuales opcionales según el placement */}
+        {/* Directional indicator arrows based on placement */}
         {popoverCoords && popoverPlacement === 'bottom' && (
           <div className="absolute -top-2 left-8 w-4 h-4 bg-white border-t border-l border-slate-200 rotate-45" />
         )}
@@ -349,7 +349,7 @@ export const OnboardingTour: React.FC = () => {
           <div className="absolute top-8 -left-2 w-4 h-4 bg-white border-b border-l border-slate-200 rotate-45" />
         )}
 
-        {/* Encabezado del paso */}
+        {/* Step header */}
         <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-purple-100 border border-purple-200 text-purple-700 shadow-xs">
@@ -357,7 +357,7 @@ export const OnboardingTour: React.FC = () => {
             </div>
             <div>
               <span className="inline-block text-xs font-black text-purple-600 uppercase tracking-wider">
-                Paso {currentStep + 1} de {steps.length}
+                Step {currentStep + 1} of {steps.length}
               </span>
               <h4 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-snug">
                 {activeStep.title}
@@ -368,28 +368,28 @@ export const OnboardingTour: React.FC = () => {
             type="button"
             onClick={skipTour}
             className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-            title="Cerrar tour (Escape)"
+            title="Close tour (Escape)"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Contenido / Explicación con letra amplia y legible */}
+        {/* Step description */}
         <div className="py-4 text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
           {activeStep.content}
         </div>
 
-        {/* Pie de página con controles y barra de progreso */}
+        {/* Footer controls & progress dots */}
         <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={skipTour}
             className="text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-800 underline transition-colors"
           >
-            Saltar tour
+            Skip tour
           </button>
 
-          {/* Indicadores de pasos (Dots) */}
+          {/* Progress Dots */}
           <div className="flex items-center gap-1.5">
             {steps.map((_, idx) => (
               <span
@@ -411,7 +411,7 @@ export const OnboardingTour: React.FC = () => {
                 type="button"
                 onClick={prevStep}
                 className="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors"
-                title="Paso anterior (Flecha Izquierda)"
+                title="Previous step (Left Arrow)"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -421,16 +421,16 @@ export const OnboardingTour: React.FC = () => {
               type="button"
               onClick={isLastStep ? completeTour : nextStep}
               className="px-4 sm:px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base font-bold flex items-center gap-2 shadow-md hover:shadow-purple-500/25 transition-all"
-              title={isLastStep ? 'Finalizar tour' : 'Siguiente paso (Flecha Derecha)'}
+              title={isLastStep ? 'Finish tour' : 'Next step (Right Arrow)'}
             >
               {isLastStep ? (
                 <>
-                  <span>Finalizar</span>
+                  <span>Finish</span>
                   <Check className="w-4 h-4" />
                 </>
               ) : (
                 <>
-                  <span>Siguiente</span>
+                  <span>Next</span>
                   <ChevronRight className="w-4 h-4" />
                 </>
               )}

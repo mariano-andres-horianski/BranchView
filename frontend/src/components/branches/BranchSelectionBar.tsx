@@ -17,14 +17,14 @@ export const BranchSelectionBar: React.FC<BranchSelectionBarProps> = ({
   onActionClick,
 }) => {
   const getActionButtonLabel = () => {
-    if (selectedCount <= 1) return 'Ver sucursal';
-    return `Comparar ${selectedCount} sucursales`;
+    if (selectedCount <= 1) return 'View Branch';
+    return `Compare ${selectedCount} Branches`;
   };
 
   return (
     <section
       data-tour="compare-mode"
-      aria-label="Acciones de selección y comparador de sucursales"
+      aria-label="Branch selection and comparison actions"
       className="flex items-center justify-between bg-white px-5 py-3 rounded-lg border border-slate-200 shadow-xs"
     >
       <div className="flex items-center gap-3">
@@ -33,8 +33,8 @@ export const BranchSelectionBar: React.FC<BranchSelectionBarProps> = ({
           onClick={onToggleSelectAll}
           aria-label={
             isAllSelected
-              ? 'Deseleccionar todas las sucursales operativas'
-              : 'Seleccionar todas las sucursales operativas'
+              ? 'Deselect all operational branches'
+              : 'Select all operational branches'
           }
           className="flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 rounded-sm"
         >
@@ -43,13 +43,13 @@ export const BranchSelectionBar: React.FC<BranchSelectionBarProps> = ({
           ) : (
             <Square className="w-4 h-4 text-slate-400" aria-hidden="true" />
           )}
-          <span>Seleccionar todas ({activeBranchesCount})</span>
+          <span>Select all ({activeBranchesCount})</span>
         </button>
 
         <span className="text-slate-300" aria-hidden="true">|</span>
 
         <span className="text-xs font-semibold text-slate-700">
-          {selectedCount} seleccionada{selectedCount !== 1 ? 's' : ''}
+          {selectedCount} selected
         </span>
       </div>
 

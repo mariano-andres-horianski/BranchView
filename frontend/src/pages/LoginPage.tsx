@@ -17,7 +17,7 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) {
-      setError('Por favor complete todos los campos');
+      setError('Please fill in all fields');
       return;
     }
 
@@ -28,7 +28,7 @@ export const LoginPage: React.FC = () => {
       const data = await apiService.auth.login({ username: username.trim(), password });
       login(data.access_token, data.user);
 
-      if (data.user.rol === 'supervisor') {
+      if (data.user.role === 'supervisor') {
         navigate('/branches');
       } else {
         navigate('/dashboard');
@@ -37,7 +37,7 @@ export const LoginPage: React.FC = () => {
       if (axios.isAxiosError(err) && err.response?.data?.detail) {
         setError(err.response.data.detail);
       } else {
-        setError('Error al iniciar sesión. Verifique sus credenciales.');
+        setError('Sign-in failed. Please check your credentials.');
       }
     } finally {
       setIsLoading(false);
@@ -58,7 +58,7 @@ export const LoginPage: React.FC = () => {
       <LoginHeader />
 
       <section
-        aria-label="Formulario de inicio de sesión"
+        aria-label="Login form"
         className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0"
       >
         <article className="bg-white py-8 px-6 shadow-sm border border-slate-200 rounded-xl sm:px-10">

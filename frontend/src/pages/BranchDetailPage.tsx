@@ -30,20 +30,20 @@ import {
 } from '../components/branch-detail';
 
 const INITIAL_EMPLOYEE_FORM: EmployeeFormData = {
-  nombre: '',
-  dni: '',
-  rol: '',
-  sueldo: 600000,
-  asistencias: 20,
-  faltas: 0,
-  antiguedad: 0,
-  edad: 25,
+  name: '',
+  national_id: '',
+  role: '',
+  salary: 600000,
+  attendances: 20,
+  absences: 0,
+  seniority: 0,
+  age: 25,
 };
 
 const INITIAL_ALERT_FORM: AlertFormData = {
-  gravedad: 'amarilla',
-  mensaje: '',
-  detalle: '',
+  severity: 'yellow',
+  message: '',
+  detail: '',
 };
 
 export const BranchDetailPage: React.FC = () => {
@@ -64,10 +64,10 @@ export const BranchDetailPage: React.FC = () => {
   // Modals state
   const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
   const [financeForm, setFinanceForm] = useState<FinanceFormData>({
-    ventas: 0,
-    costo_ventas: 0,
-    gastos_operativos: 0,
-    ventas_anio: 0,
+    sales: 0,
+    cost_of_sales: 0,
+    operating_expenses: 0,
+    annual_sales: 0,
   });
 
   const [isStockModalOpen, setIsStockModalOpen] = useState(false);
@@ -91,7 +91,7 @@ export const BranchDetailPage: React.FC = () => {
 
   // Determine branch ID
   const effectiveBranchId =
-    user?.rol === 'gerente' ? user.sucursal_id : id ? parseInt(id, 10) : null;
+    user?.role === 'manager' ? user.branch_id : id ? parseInt(id, 10) : null;
 
   const loadBranch = useCallback(async () => {
     if (!effectiveBranchId) {
@@ -110,13 +110,13 @@ export const BranchDetailPage: React.FC = () => {
       setExtendedFinances(finData);
       setFinanceHistory(histData);
       setFinanceForm({
-        ventas: finData.ventas_mes,
-        costo_ventas: finData.costo_ventas_mes,
-        gastos_operativos: finData.gastos_operativos_mes,
-        ventas_anio: finData.ventas_anio,
+        sales: finData.monthly_sales,
+        cost_of_sales: finData.monthly_cost_of_sales,
+        operating_expenses: finData.monthly_operating_expenses,
+        annual_sales: finData.annual_sales,
       });
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al cargar los datos de la sucursal', 'error');
+      showToast(err.response?.data?.detail || 'Failed to load branch data', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -129,8 +129,8 @@ export const BranchDetailPage: React.FC = () => {
       setIsHistoryLoading(true);
       const histData = await apiService.finances.getHistory(effectiveBranchId, months);
       setFinanceHistory(histData);
-    } catch (err: any) {
-      showToast('Error al actualizar período histórico', 'error');
+    } catch {
+      showToast('Failed to update historical period', 'error');
     } finally {
       setIsHistoryLoading(false);
     }
@@ -141,7 +141,7 @@ export const BranchDetailPage: React.FC = () => {
   }, [effectiveBranchId]);
 
   // Is current user the assigned manager?
-  const isBranchManager = user?.rol === 'gerente' && branch?.id_gerente === user.id;
+  const isBranchManager = user?.role === 'manager' && branch?.manager_id === user.id;
 
   // Finance updates
   const handleUpdateFinances = async (e: React.FormEvent) => {
@@ -150,22 +150,22 @@ export const BranchDetailPage: React.FC = () => {
 
     try {
       await apiService.finances.updateCurrent(branch.id, {
-        ventas: financeForm.ventas,
-        costo_ventas: financeForm.costo_ventas,
-        gastos_operativos: financeForm.gastos_operativos,
+        sales: financeForm.sales,
+        cost_of_sales: financeForm.cost_of_sales,
+        operating_expenses: financeForm.operating_expenses,
       });
-      showToast('Finanzas actualizadas correctamente. Alertas recalculadas.');
+      showToast('Finances updated successfully. Alerts recalculated.');
       setIsFinanceModalOpen(false);
       loadBranch();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al actualizar finanzas', 'error');
+      showToast(err.response?.data?.detail || 'Failed to update finances', 'error');
     }
   };
 
   // Stock updates
   const handleOpenStockEdit = (item: StockItem) => {
     setSelectedStockItem(item);
-    setNewStockQty(item.cantidad);
+    setNewStockQty(item.quantity);
     setIsStockModalOpen(true);
   };
 
@@ -175,11 +175,11 @@ export const BranchDetailPage: React.FC = () => {
 
     try {
       await apiService.stock.updateQuantity(branch.id, selectedStockItem.id, newStockQty);
-      showToast('Stock actualizado correctamente. Alertas recalculadas.');
+      showToast('Stock updated successfully. Alerts recalculated.');
       setIsStockModalOpen(false);
       loadBranch();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al actualizar stock', 'error');
+      showToast(err.response?.data?.detail || 'Failed to update stock', 'error');
     }
   };
 
@@ -193,14 +193,14 @@ export const BranchDetailPage: React.FC = () => {
   const handleOpenEmployeeEdit = (emp: Employee) => {
     setEditingEmployee(emp);
     setEmployeeForm({
-      nombre: emp.nombre,
-      dni: emp.dni,
-      rol: emp.rol,
-      sueldo: emp.sueldo,
-      asistencias: emp.asistencias,
-      faltas: emp.faltas,
-      antiguedad: emp.antiguedad,
-      edad: emp.edad,
+      name: emp.name,
+      national_id: emp.national_id,
+      role: emp.role,
+      salary: emp.salary,
+      attendances: emp.attendances,
+      absences: emp.absences,
+      seniority: emp.seniority,
+      age: emp.age,
     });
     setIsEmployeeModalOpen(true);
   };
@@ -212,15 +212,15 @@ export const BranchDetailPage: React.FC = () => {
     try {
       if (editingEmployee) {
         await apiService.employees.update(editingEmployee.id, employeeForm);
-        showToast('Empleado actualizado correctamente');
+        showToast('Employee updated successfully');
       } else {
         await apiService.employees.create(branch.id, employeeForm);
-        showToast('Empleado contratado / registrado correctamente');
+        showToast('Employee hired / registered successfully');
       }
       setIsEmployeeModalOpen(false);
       loadBranch();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al guardar empleado', 'error');
+      showToast(err.response?.data?.detail || 'Failed to save employee', 'error');
     }
   };
 
@@ -230,11 +230,11 @@ export const BranchDetailPage: React.FC = () => {
     setIsDeletingEmployee(true);
     try {
       await apiService.employees.delete(employeeToDelete.id);
-      showToast(`Empleado ${employeeToDelete.nombre} dado de baja lógicamente`);
+      showToast(`Employee ${employeeToDelete.name} soft-deleted`);
       setEmployeeToDelete(null);
       loadBranch();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al dar de baja al empleado', 'error');
+      showToast(err.response?.data?.detail || 'Failed to deactivate employee', 'error');
     } finally {
       setIsDeletingEmployee(false);
     }
@@ -243,19 +243,19 @@ export const BranchDetailPage: React.FC = () => {
   // Manual Alert
   const handleCreateManualAlert = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!alertForm.mensaje.trim() || !alertForm.detalle.trim()) {
-      showToast('Por favor ingrese mensaje y detalle para la alerta', 'error');
+    if (!alertForm.message.trim() || !alertForm.detail.trim()) {
+      showToast('Please enter both a message and details for the alert', 'error');
       return;
     }
 
     try {
       await apiService.alerts.createManual(alertForm);
-      showToast('Alerta manual creada correctamente');
+      showToast('Manual alert created successfully');
       setIsManualAlertModalOpen(false);
       setAlertForm(INITIAL_ALERT_FORM);
       loadBranch();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al crear alerta manual', 'error');
+      showToast(err.response?.data?.detail || 'Failed to create manual alert', 'error');
     }
   };
 
@@ -263,23 +263,23 @@ export const BranchDetailPage: React.FC = () => {
   const handleResolveAlert = async (alertId: number) => {
     try {
       await apiService.alerts.resolve(alertId);
-      showToast('Alerta resuelta con éxito');
+      showToast('Alert resolved successfully');
       loadBranch();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al resolver la alerta', 'error');
+      showToast(err.response?.data?.detail || 'Failed to resolve alert', 'error');
     }
   };
 
   if (isLoading) {
     return (
       <main className="min-h-screen pb-16">
-        <Header title="Cargando sucursal..." />
+        <Header title="Loading branch..." />
         <section
           role="status"
           aria-live="polite"
           className="max-w-7xl mx-auto px-8 py-20 text-center text-sm text-slate-500"
         >
-          Cargando detalles operativos de la sucursal...
+          Loading branch operational details...
         </section>
       </main>
     );
@@ -288,15 +288,15 @@ export const BranchDetailPage: React.FC = () => {
   if (!branch) {
     return (
       <main className="min-h-screen pb-16">
-        <Header title="Sucursal no disponible" />
+        <Header title="Branch unavailable" />
         <section
           role="alert"
           className="max-w-7xl mx-auto px-8 py-20 text-center"
         >
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-base font-bold text-slate-800">No se pudo acceder a la sucursal</h2>
+          <h2 className="text-base font-bold text-slate-800">Unable to access branch</h2>
           <p className="text-xs text-slate-500 mt-1">
-            No tienes permisos suficientes o la sucursal no existe.
+            You do not have sufficient permissions or the branch does not exist.
           </p>
         </section>
       </main>
@@ -306,17 +306,17 @@ export const BranchDetailPage: React.FC = () => {
   return (
     <main className="min-h-screen pb-16">
       <Header
-        title={branch.direccion}
-        subtitle={`Gerente responsable: ${branch.gerente_nombre || 'Sin asignar'}`}
+        title={branch.address}
+        subtitle={`Assigned manager: ${branch.manager_name || 'Unassigned'}`}
         actions={
-          user?.rol === 'supervisor' ? (
+          user?.role === 'supervisor' ? (
             <button
               type="button"
               onClick={() => navigate('/branches')}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Volver a Sucursales</span>
+              <span>Back to Branches</span>
             </button>
           ) : undefined
         }
@@ -355,7 +355,7 @@ export const BranchDetailPage: React.FC = () => {
 
         {/* Employees Section (COLLAPSED BY DEFAULT) */}
         <BranchEmployeesSection
-          employees={branch.empleados}
+          employees={branch.employees}
           isExpanded={isEmployeesExpanded}
           isBranchManager={isBranchManager}
           onToggleExpand={() => setIsEmployeesExpanded((prev) => !prev)}
@@ -366,7 +366,7 @@ export const BranchDetailPage: React.FC = () => {
 
         {/* Branch Alerts Section */}
         <BranchAlertsSection
-          alerts={branch.alertas}
+          alerts={branch.alerts}
           isBranchManager={isBranchManager}
           onOpenManualAlertModal={() => setIsManualAlertModalOpen(true)}
           onResolveAlert={handleResolveAlert}
@@ -404,9 +404,9 @@ export const BranchDetailPage: React.FC = () => {
         isOpen={!!employeeToDelete}
         onClose={() => setEmployeeToDelete(null)}
         onConfirm={handleDeleteEmployee}
-        title="Dar de Baja a Empleado"
-        message={`¿Seguro que deseas dar de baja al empleado ${employeeToDelete?.nombre} (DNI ${employeeToDelete?.dni})? La baja será lógica y se mantendrá en el registro histórico.`}
-        confirmText="Confirmar Baja Lógica"
+        title="Deactivate Employee"
+        message={`Are you sure you want to deactivate employee ${employeeToDelete?.name} (ID ${employeeToDelete?.national_id})? This is a soft deletion and historical records will be preserved.`}
+        confirmText="Confirm Soft Delete"
         isLoading={isDeletingEmployee}
       />
 

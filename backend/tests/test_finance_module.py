@@ -2,15 +2,14 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.db.base import Base
-from app.models.usuario import Usuario
-from app.models.sucursal import Sucursal
-from app.models.finanzas_mensuales import FinanzasMensuales
+from app.models.branch import Branch
 from app.services.finance_service import FinanceService
 
 # Setup in-memory SQLite database
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
 
 @pytest.fixture
 def db():
@@ -20,48 +19,50 @@ def db():
     session.close()
     Base.metadata.drop_all(bind=engine)
 
+
 def test_derived_fields_calculations():
     # Standard healthy month
-    gb, gn, mb, mn = FinanceService.calculate_derived_fields(
-        ventas=100000.0,
-        costo_ventas=35000.0,
-        gastos_operativos=50000.0
+    gp, np, gm, nm = FinanceService.calculate_derived_fields(
+        sales=100000.0,
+        cost_of_sales=35000.0,
+        operating_expenses=50000.0,
     )
-    assert gb == 65000.0
-    assert gn == 15000.0
-    assert mb == 65.0
-    assert mn == 15.0
+    assert gp == 65000.0
+    assert np == 15000.0
+    assert gm == 65.0
+    assert nm == 15.0
 
     # Negative profit month
-    gb2, gn2, mb2, mn2 = FinanceService.calculate_derived_fields(
-        ventas=100000.0,
-        costo_ventas=40000.0,
-        gastos_operativos=70000.0
+    gp2, np2, gm2, nm2 = FinanceService.calculate_derived_fields(
+        sales=100000.0,
+        cost_of_sales=40000.0,
+        operating_expenses=70000.0,
     )
-    assert gb2 == 60000.0
-    assert gn2 == -10000.0
-    assert mb2 == 60.0
-    assert mn2 == -10.0
+    assert gp2 == 60000.0
+    assert np2 == -10000.0
+    assert gm2 == 60.0
+    assert nm2 == -10.0
 
     # Zero sales (division by zero safeguard)
-    gb0, gn0, mb0, mn0 = FinanceService.calculate_derived_fields(
-        ventas=0.0,
-        costo_ventas=0.0,
-        gastos_operativos=5000.0
+    gp0, np0, gm0, nm0 = FinanceService.calculate_derived_fields(
+        sales=0.0,
+        cost_of_sales=0.0,
+        operating_expenses=5000.0,
     )
-    assert gb0 == 0.0
-    assert gn0 == -5000.0
-    assert mb0 == 0.0
-    assert mn0 == 0.0
+    assert gp0 == 0.0
+    assert np0 == -5000.0
+    assert gm0 == 0.0
+    assert nm0 == 0.0
+
 
 def test_upsert_monthly_record_and_synchronization(db):
-    branch = Sucursal(
-        direccion="Test Branch",
-        ventas_mes=0.0,
-        ventas_anio=0.0,
-        ganancias_netas_mes=0.0,
-        ganancias_netas_anio=0.0,
-        activa=True
+    branch = Branch(
+        address="Test Branch",
+        monthly_sales=0.0,
+        annual_sales=0.0,
+        monthly_net_profit=0.0,
+        annual_net_profit=0.0,
+        is_active=True,
     )
     db.add(branch)
     db.commit()
@@ -71,59 +72,61 @@ def test_upsert_monthly_record_and_synchronization(db):
     rec1 = FinanceService.update_current_period(
         db=db,
         branch=branch,
-        ventas=200000.0,
-        costo_ventas=70000.0,
-        gastos_operativos=100000.0,
-        anio=2026,
-        mes=8
+        sales=200000.0,
+        cost_of_sales=70000.0,
+        operating_expenses=100000.0,
+        year=2026,
+        month=8,
     )
-    assert rec1.ganancias_brutas == 130000.0
-    assert rec1.ganancias_netas == 30000.0
-    assert rec1.margen_neto == 15.0
+    assert rec1.gross_profit == 130000.0
+    assert rec1.net_profit == 30000.0
+    assert rec1.net_margin == 15.0
 
     # Branch top-level sync
-    assert branch.ventas_mes == 200000.0
-    assert branch.ganancias_netas_mes == 30000.0
-    assert branch.ventas_anio == 200000.0
+    assert branch.monthly_sales == 200000.0
+    assert branch.monthly_net_profit == 30000.0
+    assert branch.annual_sales == 200000.0
 
     # Insert month 2 (current)
-    rec2 = FinanceService.update_current_period(
+    FinanceService.update_current_period(
         db=db,
         branch=branch,
-        ventas=300000.0,
-        costo_ventas=100000.0,
-        gastos_operativos=150000.0,
-        anio=2026,
-        mes=9
+        sales=300000.0,
+        cost_of_sales=100000.0,
+        operating_expenses=150000.0,
+        year=2026,
+        month=9,
     )
-    assert branch.ventas_mes == 300000.0
-    assert branch.ganancias_netas_mes == 50000.0
+    assert branch.monthly_sales == 300000.0
+    assert branch.monthly_net_profit == 50000.0
     # Annual should sum both months of 2026: 200k + 300k = 500k
-    assert branch.ventas_anio == 500000.0
-    assert branch.ganancias_netas_anio == 80000.0
+    assert branch.annual_sales == 500000.0
+    assert branch.annual_net_profit == 80000.0
+
 
 def test_history_analytics_summary(db):
-    branch = Sucursal(direccion="Analytics Branch", activa=True)
+    branch = Branch(address="Analytics Branch", is_active=True)
     db.add(branch)
     db.commit()
     db.refresh(branch)
 
     # Populate 3 months
-    FinanceService.upsert_monthly_record(db, branch.id, 2026, 1, 100000.0, 40000.0, 50000.0) # gn = 10000
-    FinanceService.upsert_monthly_record(db, branch.id, 2026, 2, 200000.0, 70000.0, 90000.0) # gn = 40000 (best)
-    FinanceService.upsert_monthly_record(db, branch.id, 2026, 3, 50000.0, 20000.0, 40000.0)  # gn = -10000 (worst)
+    FinanceService.upsert_monthly_record(db, branch.id, 2026, 1, 100000.0, 40000.0, 50000.0)  # np = 10000
+    FinanceService.upsert_monthly_record(db, branch.id, 2026, 2, 200000.0, 70000.0, 90000.0)  # np = 40000 (best)
+    FinanceService.upsert_monthly_record(db, branch.id, 2026, 3, 50000.0, 20000.0, 40000.0)   # np = -10000 (worst)
 
     history_resp = FinanceService.get_branch_history(db, branch.id, months=12)
     assert len(history_resp.history) == 3
-    assert history_resp.summary.mejor_mes_ventas.valor == 200000.0
-    assert history_resp.summary.peor_mes_ventas.valor == 50000.0
-    assert history_resp.summary.mejor_mes_ganancias.valor == 40000.0
-    assert history_resp.summary.peor_mes_ganancias.valor == -10000.0
-    assert history_resp.summary.promedio_ventas == round((100000 + 200000 + 50000) / 3, 2)
+    assert history_resp.summary.best_sales_month.value == 200000.0
+    assert history_resp.summary.worst_sales_month.value == 50000.0
+    assert history_resp.summary.best_profit_month.value == 40000.0
+    assert history_resp.summary.worst_profit_month.value == -10000.0
+    assert history_resp.summary.average_sales == round((100000 + 200000 + 50000) / 3, 2)
+
 
 def test_comparative_analytics(db):
-    b1 = Sucursal(direccion="Sucursal Alfa", activa=True)
-    b2 = Sucursal(direccion="Sucursal Beta", activa=True)
+    b1 = Branch(address="Alpha Branch", is_active=True)
+    b2 = Branch(address="Beta Branch", is_active=True)
     db.add_all([b1, b2])
     db.commit()
 
@@ -133,8 +136,8 @@ def test_comparative_analytics(db):
     comp = FinanceService.get_comparative_analytics(db, [b1.id, b2.id], months=12)
     assert len(comp.branch_totals) == 2
     # Beta has higher sales -> ranking position 0
-    assert comp.ranking[0].direccion == "Sucursal Beta"
-    assert comp.ranking[1].direccion == "Sucursal Alfa"
-    assert len(comp.time_series_ventas) == 1
-    assert comp.time_series_ventas[0]["Sucursal Beta"] == 200000.0
-    assert comp.time_series_ventas[0]["Sucursal Alfa"] == 100000.0
+    assert comp.ranking[0].address == "Beta Branch"
+    assert comp.ranking[1].address == "Alpha Branch"
+    assert len(comp.sales_time_series) == 1
+    assert comp.sales_time_series[0]["Beta Branch"] == 200000.0
+    assert comp.sales_time_series[0]["Alpha Branch"] == 100000.0

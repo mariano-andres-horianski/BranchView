@@ -20,7 +20,7 @@ export const BranchModalFooter: React.FC<BranchModalFooterProps> = ({
         disabled={isSubmitting}
         className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-50"
       >
-        Cancelar
+        Cancel
       </button>
       <button
         type="submit"
@@ -30,12 +30,12 @@ export const BranchModalFooter: React.FC<BranchModalFooterProps> = ({
         {isSubmitting ? (
           <>
             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-            <span>Creando sucursal...</span>
+            <span>Creating branch...</span>
           </>
         ) : (
           <>
             <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Crear Sucursal</span>
+            <span>Create Branch</span>
           </>
         )}
       </button>

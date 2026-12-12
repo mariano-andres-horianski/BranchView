@@ -10,9 +10,9 @@ import {
   LucideIcon,
 } from 'lucide-react';
 
-// 1. Botón de tarjeta métrica por gravedad (SeverityFilterCard)
+// 1. Severity metric filter card (SeverityFilterCard)
 export interface SeverityFilterCardProps {
-  severity: 'todas' | 'roja' | 'naranja' | 'amarilla';
+  severity: 'all' | 'red' | 'orange' | 'yellow';
   isActive: boolean;
   count: number;
   label: string;
@@ -39,7 +39,7 @@ export const SeverityFilterCard: React.FC<SeverityFilterCardProps> = ({
   let countColor = 'text-slate-900';
   let sublabelColor = 'text-slate-500';
 
-  if (severity === 'roja') {
+  if (severity === 'red') {
     activeStyles = isActive
       ? 'bg-red-50/90 border-red-500 ring-2 ring-red-500/20 shadow-md'
       : 'bg-white border-slate-200 hover:border-red-300 hover:bg-red-50/30';
@@ -53,7 +53,7 @@ export const SeverityFilterCard: React.FC<SeverityFilterCardProps> = ({
     );
     countColor = 'text-red-600';
     sublabelColor = 'text-red-700/80';
-  } else if (severity === 'naranja') {
+  } else if (severity === 'orange') {
     activeStyles = isActive
       ? 'bg-amber-50/90 border-amber-500 ring-2 ring-amber-500/20 shadow-md'
       : 'bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/30';
@@ -67,7 +67,7 @@ export const SeverityFilterCard: React.FC<SeverityFilterCardProps> = ({
     );
     countColor = 'text-amber-700';
     sublabelColor = 'text-amber-800/80';
-  } else if (severity === 'amarilla') {
+  } else if (severity === 'yellow') {
     activeStyles = isActive
       ? 'bg-yellow-50/90 border-yellow-500 ring-2 ring-yellow-500/20 shadow-md'
       : 'bg-white border-slate-200 hover:border-yellow-300 hover:bg-yellow-50/30';
@@ -101,14 +101,14 @@ export const SeverityFilterCard: React.FC<SeverityFilterCardProps> = ({
       <div className="mt-3 flex items-baseline justify-between">
         <span className={`text-3xl font-black ${countColor}`}>{count}</span>
         <span className={`text-xs font-semibold ${sublabelColor}`}>
-          {isActive ? 'Filtro activo' : sublabel}
+          {isActive ? 'Active filter' : sublabel}
         </span>
       </div>
     </button>
   );
 };
 
-// 2. Botón de filtro de categoría / tipo (CategoryFilterButton)
+// 2. Category / type filter button (CategoryFilterButton)
 export interface CategoryFilterButtonProps {
   label: string;
   isActive: boolean;
@@ -139,7 +139,7 @@ export const CategoryFilterButton: React.FC<CategoryFilterButtonProps> = ({
   );
 };
 
-// 3. Botón de acción para resolver alerta (ResolveAlertButton)
+// 3. Resolve alert action button (ResolveAlertButton)
 export interface ResolveAlertButtonProps {
   alertId: number;
   isResolving: boolean;
@@ -157,20 +157,20 @@ export const ResolveAlertButton: React.FC<ResolveAlertButtonProps> = ({
       onClick={(e) => onResolve(alertId, e)}
       disabled={isResolving}
       className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-300 hover:border-emerald-600 text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-50"
-      title="Marcar alerta como resuelta"
-      aria-label={`Resolver alerta #${alertId}`}
+      title="Mark alert as resolved"
+      aria-label={`Resolve alert #${alertId}`}
     >
       {isResolving ? (
         <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
       ) : (
         <Check className="w-3.5 h-3.5" aria-hidden="true" />
       )}
-      <span>Resolver</span>
+      <span>Resolve</span>
     </button>
   );
 };
 
-// 4. Botón de limpiar filtros activos (ClearFiltersButton)
+// 4. Clear active filters button (ClearFiltersButton)
 export interface ClearFiltersButtonProps {
   onClear: () => void;
 }
@@ -183,12 +183,12 @@ export const ClearFiltersButton: React.FC<ClearFiltersButtonProps> = ({ onClear 
       className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
     >
       <X className="w-3.5 h-3.5" aria-hidden="true" />
-      <span>Limpiar filtros</span>
+      <span>Clear filters</span>
     </button>
   );
 };
 
-// 5. Botón de actualizar en el header (RefreshAlertsButton)
+// 5. Header refresh button (RefreshAlertsButton)
 export interface RefreshAlertsButtonProps {
   isLoading: boolean;
   onRefresh: () => void;
@@ -204,13 +204,13 @@ export const RefreshAlertsButton: React.FC<RefreshAlertsButtonProps> = ({
       onClick={onRefresh}
       disabled={isLoading}
       className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl shadow-xs transition-colors disabled:opacity-50"
-      aria-label="Actualizar listado de alertas"
+      aria-label="Refresh alert list"
     >
       <RefreshCw
         className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-blue-600' : ''}`}
         aria-hidden="true"
       />
-      <span>Actualizar</span>
+      <span>Refresh</span>
     </button>
   );
 };

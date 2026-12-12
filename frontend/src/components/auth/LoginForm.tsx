@@ -34,15 +34,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       )}
 
       <fieldset className="space-y-4 border-0 p-0 m-0" disabled={isLoading}>
-        <legend className="sr-only">Credenciales de acceso a BranchView</legend>
+        <legend className="sr-only">BranchView Login Credentials</legend>
 
         <LoginInput
           id="login-username"
-          label="Usuario"
+          label="Username"
           type="text"
           value={username}
           onChange={onUsernameChange}
-          placeholder="Ej. supervisor o gerente_centro"
+          placeholder="e.g. supervisor or manager_downtown"
           autoComplete="username"
           required
           icon={User}
@@ -51,7 +51,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
         <LoginInput
           id="login-password"
-          label="Contraseña"
+          label="Password"
           type="password"
           value={password}
           onChange={onPasswordChange}
@@ -70,10 +70,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           className="w-full flex justify-center items-center gap-2 py-2.5 px-4 border border-transparent rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors shadow-xs disabled:opacity-50"
         >
           {isLoading ? (
-            <span>Iniciando sesión...</span>
+            <span>Signing in...</span>
           ) : (
             <>
-              <span>Ingresar al Sistema</span>
+              <span>Sign In</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </>
           )}

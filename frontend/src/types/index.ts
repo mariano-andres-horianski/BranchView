@@ -1,109 +1,109 @@
-export type UserRole = 'supervisor' | 'gerente';
+export type UserRole = 'supervisor' | 'manager';
 
 export interface User {
   id: number;
   username: string;
-  nombre: string;
-  rol: UserRole;
-  sucursal_id?: number | null;
-  sucursal_direccion?: string | null;
+  name: string;
+  role: UserRole;
+  branch_id?: number | null;
+  branch_address?: string | null;
 }
 
 export interface Branch {
   id: number;
-  direccion: string;
-  id_gerente: number | null;
-  gerente_nombre?: string;
-  ventas_mes: number;
-  ventas_anio: number;
-  ganancias_netas_mes: number;
-  ganancias_netas_anio: number;
-  margen_neto_mes: number;
-  activa: boolean;
-  alertas_activas_count: number;
-  has_roja_alert: boolean;
-  has_naranja_alert: boolean;
-  has_amarilla_alert: boolean;
+  address: string;
+  manager_id: number | null;
+  manager_name?: string;
+  monthly_sales: number;
+  annual_sales: number;
+  monthly_net_profit: number;
+  annual_net_profit: number;
+  monthly_net_margin: number;
+  is_active: boolean;
+  active_alerts_count: number;
+  has_red_alert: boolean;
+  has_orange_alert: boolean;
+  has_yellow_alert: boolean;
 }
 
 export interface Employee {
   id: number;
-  id_sucursal: number;
-  nombre: string;
-  dni: string;
-  rol: string;
-  sueldo: number;
-  asistencias: number;
-  faltas: number;
-  antiguedad: number;
-  edad: number;
-  activo: boolean;
+  branch_id: number;
+  name: string;
+  national_id: string;
+  role: string;
+  salary: number;
+  attendances: number;
+  absences: number;
+  seniority: number;
+  age: number;
+  is_active: boolean;
 }
 
 export interface StockItem {
   id: number;
-  id_sucursal: number;
-  nombre_producto: string;
-  cantidad: number;
-  stock_seguridad: number;
-  estado: 'normal' | 'bajo' | 'agotado';
+  branch_id: number;
+  product_name: string;
+  quantity: number;
+  safety_stock: number;
+  status: 'normal' | 'low' | 'out_of_stock';
 }
 
 export interface Alert {
   id: number;
-  gravedad: 'roja' | 'naranja' | 'amarilla';
-  mensaje: string;
-  tipo: 'stock' | 'financiera' | 'manual';
-  detalle: string;
-  estado: 'activa' | 'resuelta';
-  id_usuario?: number | null;
-  usuario_nombre?: string | null;
-  fecha_creacion: string;
-  sucursales: { id: number; direccion: string }[];
+  severity: 'red' | 'orange' | 'yellow';
+  message: string;
+  type: 'stock' | 'financial' | 'manual';
+  detail: string;
+  status: 'active' | 'resolved';
+  user_id?: number | null;
+  user_name?: string | null;
+  created_at: string;
+  branches: { id: number; address: string }[];
 }
 
 export interface BranchDetail extends Branch {
-  empleados: Employee[];
+  employees: Employee[];
   stock: StockItem[];
-  alertas: Alert[];
+  alerts: Alert[];
 }
 
 export interface ManagerUser {
   id: number;
   username: string;
-  nombre: string;
-  rol: string;
+  name: string;
+  role: string;
   is_assigned: boolean;
 }
 
 export interface MonthlyFinance {
   id: number;
-  id_sucursal: number;
-  anio: number;
-  mes: number;
-  mes_label: string;
-  ventas: number;
-  costo_ventas: number;
-  gastos_operativos: number;
-  ganancias_brutas: number;
-  ganancias_netas: number;
-  margen_bruto: number;
-  margen_neto: number;
+  branch_id: number;
+  year: number;
+  month: number;
+  month_label: string;
+  sales: number;
+  cost_of_sales: number;
+  operating_expenses: number;
+  gross_profit: number;
+  net_profit: number;
+  gross_margin: number;
+  net_margin: number;
 }
 
 export interface FinanceSummaryMetric {
-  mes_label: string;
-  valor: number;
+  month_label: string;
+  value: number;
 }
 
 export interface FinanceSummary {
-  mejor_mes_ventas?: FinanceSummaryMetric | null;
-  peor_mes_ventas?: FinanceSummaryMetric | null;
-  mejor_mes_ganancias?: FinanceSummaryMetric | null;
-  peor_mes_ganancias?: FinanceSummaryMetric | null;
-  promedio_ventas: number;
-  promedio_ganancias: number;
-  crecimiento_ventas_pct: number;
+  best_sales_month?: FinanceSummaryMetric | null;
+  worst_sales_month?: FinanceSummaryMetric | null;
+  best_profit_month?: FinanceSummaryMetric | null;
+  worst_profit_month?: FinanceSummaryMetric | null;
+  average_sales: number;
+  average_profit: number;
+  sales_growth_pct: number;
 }
 
 export interface BranchFinancialHistory {
@@ -113,28 +113,28 @@ export interface BranchFinancialHistory {
 
 export interface ComparativeBranchTotal {
   id: number;
-  direccion: string;
-  ventas_total: number;
-  ganancias_netas_total: number;
-  margen_neto_promedio: number;
-  margen_bruto_promedio: number;
+  address: string;
+  total_sales: number;
+  total_net_profit: number;
+  average_net_margin: number;
+  average_gross_margin: number;
 }
 
 export interface ComparativeAnalytics {
-  time_series_ventas: Record<string, any>[];
-  time_series_ganancias: Record<string, any>[];
+  sales_time_series: Record<string, any>[];
+  profit_time_series: Record<string, any>[];
   branch_totals: ComparativeBranchTotal[];
   ranking: ComparativeBranchTotal[];
 }
 
 export interface BranchFinances {
-  ventas_mes: number;
-  ventas_anio: number;
-  ganancias_netas_mes: number;
-  ganancias_netas_anio: number;
-  margen_neto_mes: number;
-  costo_ventas_mes: number;
-  gastos_operativos_mes: number;
-  ganancias_brutas_mes: number;
-  margen_bruto_mes: number;
+  monthly_sales: number;
+  annual_sales: number;
+  monthly_net_profit: number;
+  annual_net_profit: number;
+  monthly_net_margin: number;
+  monthly_cost_of_sales: number;
+  monthly_operating_expenses: number;
+  monthly_gross_profit: number;
+  monthly_gross_margin: number;
 }

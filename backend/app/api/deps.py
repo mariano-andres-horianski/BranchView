@@ -1,14 +1,15 @@
-from typing import Generator, Optional
+from typing import Generator
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.session import SessionLocal
-from app.models.usuario import Usuario
-from app.models.sucursal import Sucursal
+from app.models.user import User
+from app.models.branch import Branch
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/login")
+
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
@@ -17,13 +18,14 @@ def get_db() -> Generator[Session, None, None]:
     finally:
         db.close()
 
+
 def get_current_user(
     db: Session = Depends(get_db),
-    token: str = Depends(oauth2_scheme)
-) -> Usuario:
+    token: str = Depends(oauth2_scheme),
+) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Credenciales no válidas o sesión expirada",
+        detail="Invalid credentials or expired session",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
@@ -34,80 +36,84 @@ def get_current_user(
     except JWTError:
         raise credentials_exception
 
-    user = db.query(Usuario).filter(Usuario.username == username).first()
+    user = db.query(User).filter(User.username == username).first()
     if user is None:
         raise credentials_exception
     return user
 
+
 def require_supervisor(
-    current_user: Usuario = Depends(get_current_user)
-) -> Usuario:
-    if current_user.rol != "supervisor":
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role != "supervisor":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Operación permitida únicamente para supervisores"
+            detail="Operation restricted to supervisors only",
         )
     return current_user
 
-def require_gerente(
-    current_user: Usuario = Depends(get_current_user)
-) -> Usuario:
-    if current_user.rol != "gerente":
+
+def require_manager(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role != "manager":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Operación permitida únicamente para gerentes"
+            detail="Operation restricted to branch managers only",
         )
     return current_user
+
 
 def verify_branch_read_access(
     branch_id: int,
-    current_user: Usuario = Depends(get_current_user),
-    db: Session = Depends(get_db)
-) -> Sucursal:
-    branch = db.query(Sucursal).filter(Sucursal.id == branch_id).first()
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Branch:
+    branch = db.query(Branch).filter(Branch.id == branch_id).first()
     if not branch:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Sucursal no encontrada"
+            detail="Branch not found",
         )
 
-    if current_user.rol == "supervisor":
+    if current_user.role == "supervisor":
         return branch
 
-    # Gerente: can only access their assigned branch
-    if not current_user.sucursal or current_user.sucursal.id != branch_id:
+    # Manager: can only access their assigned branch
+    if not current_user.branch or current_user.branch.id != branch_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="No tienes permiso para acceder a los datos de esta sucursal"
+            detail="You do not have permission to access data for this branch",
         )
     return branch
 
+
 def require_branch_manager_write(
     branch_id: int,
-    current_user: Usuario = Depends(get_current_user),
-    db: Session = Depends(get_db)
-) -> Sucursal:
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Branch:
     """
     Enforces that ONLY the assigned manager of this branch can perform operational updates
     (employees, stock, finances, manual alerts). Supervisors cannot make direct operational changes.
     """
-    if current_user.rol != "gerente":
+    if current_user.role != "manager":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Solo el gerente asignado puede realizar modificaciones operativas en esta sucursal"
+            detail="Only the assigned branch manager can perform operational updates on this branch",
         )
 
-    branch = db.query(Sucursal).filter(Sucursal.id == branch_id).first()
+    branch = db.query(Branch).filter(Branch.id == branch_id).first()
     if not branch:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Sucursal no encontrada"
+            detail="Branch not found",
         )
 
-    if not current_user.sucursal or current_user.sucursal.id != branch_id:
+    if not current_user.branch or current_user.branch.id != branch_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="No tienes autorización para modificar los datos operativos de esta sucursal"
+            detail="You are not authorized to modify operational data for this branch",
         )
 
     return branch

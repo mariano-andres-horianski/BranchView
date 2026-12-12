@@ -60,7 +60,7 @@ export const ComparativeDashboardPage: React.FC = () => {
       setBranches(branchesData);
       setAnalytics(analyticsData);
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al cargar la comparación de sucursales', 'error');
+      showToast(err.response?.data?.detail || 'Failed to load branch comparison', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -74,8 +74,8 @@ export const ComparativeDashboardPage: React.FC = () => {
       setIsAnalyticsLoading(true);
       const data = await apiService.branches.compareAnalytics(parsedIds, months);
       setAnalytics(data);
-    } catch (err: any) {
-      showToast('Error al actualizar datos comparativos del período', 'error');
+    } catch {
+      showToast('Failed to update comparative period data', 'error');
     } finally {
       setIsAnalyticsLoading(false);
     }
@@ -96,63 +96,63 @@ export const ComparativeDashboardPage: React.FC = () => {
     try {
       setResolvingAlertId(alertId);
       await apiService.alerts.resolve(alertId);
-      showToast('Alerta resuelta con éxito');
+      showToast('Alert resolved successfully');
       await loadComparison();
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Error al resolver la alerta', 'error');
+      showToast(err.response?.data?.detail || 'Failed to resolve alert', 'error');
     } finally {
       setResolvingAlertId(null);
     }
   };
 
-  // Formato legible del título con nombres de sucursales: ej. "Centro, Constitución y Güemes"
+  // Human-readable title joining branch names: e.g. "Downtown, Northside and Southbay"
   const titleFormatted = useMemo(() => {
-    const branchNames = branches.map((b) => b.direccion);
+    const branchNames = branches.map((b) => b.address);
     if (branchNames.length === 0) return '';
     if (branchNames.length === 1) return branchNames[0];
-    if (branchNames.length === 2) return `${branchNames[0]} y ${branchNames[1]}`;
-    return `${branchNames.slice(0, -1).join(', ')} y ${branchNames[branchNames.length - 1]}`;
+    if (branchNames.length === 2) return `${branchNames[0]} and ${branchNames[1]}`;
+    return `${branchNames.slice(0, -1).join(', ')} and ${branchNames[branchNames.length - 1]}`;
   }, [branches]);
 
-  // Consolidación de todas las alertas activas con sucursal asociada
+  // Consolidate all active alerts with their associated branch
   const allAlertsWithBranch = useMemo<AlertWithBranch[]>(() => {
     const list: AlertWithBranch[] = [];
     branches.forEach((b) => {
-      b.alertas.forEach((a) => {
+      b.alerts.forEach((a) => {
         list.push({
           alert: a,
-          branchDireccion: b.direccion,
+          branchAddress: b.address,
         });
       });
     });
     return list;
   }, [branches]);
 
-  // Métricas agregadas y líderes del grupo
+  // Aggregate metrics and group leaders
   const salesLeader = analytics?.ranking && analytics.ranking.length > 0 ? analytics.ranking[0] : null;
 
   const profitLeader = useMemo(() => {
     if (!analytics?.branch_totals || analytics.branch_totals.length === 0) return null;
     return [...analytics.branch_totals].sort(
-      (a, b) => b.ganancias_netas_total - a.ganancias_netas_total
+      (a, b) => b.total_net_profit - a.total_net_profit
     )[0];
   }, [analytics?.branch_totals]);
 
   const marginLeader = useMemo(() => {
     if (!analytics?.branch_totals || analytics.branch_totals.length === 0) return null;
     return [...analytics.branch_totals].sort(
-      (a, b) => b.margen_neto_promedio - a.margen_neto_promedio
+      (a, b) => b.average_net_margin - a.average_net_margin
     )[0];
   }, [analytics?.branch_totals]);
 
   const groupTotalSales = useMemo(() => {
     if (!analytics?.branch_totals) return 0;
-    return analytics.branch_totals.reduce((acc, b) => acc + b.ventas_total, 0);
+    return analytics.branch_totals.reduce((acc, b) => acc + b.total_sales, 0);
   }, [analytics?.branch_totals]);
 
   const groupTotalProfit = useMemo(() => {
     if (!analytics?.branch_totals) return 0;
-    return analytics.branch_totals.reduce((acc, b) => acc + b.ganancias_netas_total, 0);
+    return analytics.branch_totals.reduce((acc, b) => acc + b.total_net_profit, 0);
   }, [analytics?.branch_totals]);
 
   const groupAvgMargin = groupTotalSales > 0 ? (groupTotalProfit / groupTotalSales) * 100 : 0;
@@ -160,9 +160,9 @@ export const ComparativeDashboardPage: React.FC = () => {
   if (isLoading) {
     return (
       <main className="min-h-screen pb-16" role="status" aria-live="polite">
-        <Header title="Comparando sucursales..." />
+        <Header title="Comparing branches..." />
         <section className="max-w-7xl mx-auto px-8 py-20 text-center text-sm text-slate-500">
-          Cargando métricas comparativas...
+          Loading comparative metrics...
         </section>
       </main>
     );
@@ -171,19 +171,19 @@ export const ComparativeDashboardPage: React.FC = () => {
   if (branches.length === 0) {
     return (
       <main className="min-h-screen pb-16">
-        <Header title="Comparativa no disponible" />
+        <Header title="Comparison unavailable" />
         <section className="max-w-7xl mx-auto px-8 py-20 text-center">
           <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-base font-bold text-slate-800">No se seleccionaron sucursales</h2>
+          <h2 className="text-base font-bold text-slate-800">No branches selected</h2>
           <p className="text-xs text-slate-500 mt-1 mb-4">
-            Selecciona al menos dos sucursales desde la lista principal para compararlas.
+            Select at least two branches from the main directory to compare them.
           </p>
           <button
             type="button"
             onClick={() => navigate('/branches')}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
           >
-            Volver a Sucursales
+            Back to Branches
           </button>
         </section>
       </main>
@@ -193,8 +193,8 @@ export const ComparativeDashboardPage: React.FC = () => {
   return (
     <main className="min-h-screen pb-16">
       <Header
-        title={`Comparación: ${titleFormatted}`}
-        subtitle={`Análisis financiero y operativo de ${branches.length} sucursales seleccionadas`}
+        title={`Comparison: ${titleFormatted}`}
+        subtitle={`Financial and operational analysis across ${branches.length} selected branches`}
         actions={
           <button
             type="button"
@@ -202,7 +202,7 @@ export const ComparativeDashboardPage: React.FC = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Volver a Sucursales</span>
+            <span>Back to Branches</span>
           </button>
         }
       />
@@ -224,9 +224,9 @@ export const ComparativeDashboardPage: React.FC = () => {
           selectedMonths={selectedMonths}
         />
 
-        <section aria-label="Visualización gráfica y analítica comparativa" className="space-y-6">
+        <section aria-label="Comparative charts and analytics" className="space-y-6">
           <ComparativeSalesChart
-            data={analytics?.time_series_ventas || []}
+            data={analytics?.sales_time_series || []}
             branches={branches}
             selectedMonths={selectedMonths}
           />

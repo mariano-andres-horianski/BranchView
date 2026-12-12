@@ -6,8 +6,8 @@ export interface AlertStatsProps {
   redCount: number;
   orangeCount: number;
   yellowCount: number;
-  activeSeverity: 'todas' | 'roja' | 'naranja' | 'amarilla';
-  onSelectSeverity: (severity: 'todas' | 'roja' | 'naranja' | 'amarilla') => void;
+  activeSeverity: 'all' | 'red' | 'orange' | 'yellow';
+  onSelectSeverity: (severity: 'all' | 'red' | 'orange' | 'yellow') => void;
 }
 
 export const AlertStats: React.FC<AlertStatsProps> = ({
@@ -19,54 +19,54 @@ export const AlertStats: React.FC<AlertStatsProps> = ({
   onSelectSeverity,
 }) => {
   return (
-    <section aria-label="Resumen de alertas y filtros por gravedad">
+    <section aria-label="Alert summary and severity filters">
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 list-none p-0 m-0">
         <li>
           <SeverityFilterCard
-            severity="todas"
-            isActive={activeSeverity === 'todas'}
+            severity="all"
+            isActive={activeSeverity === 'all'}
             count={totalCount}
-            label="Total de Alertas"
-            sublabel="Filtrar todas"
-            onClick={() => onSelectSeverity('todas')}
+            label="Total Alerts"
+            sublabel="Show all"
+            onClick={() => onSelectSeverity('all')}
           />
         </li>
 
         <li>
           <SeverityFilterCard
-            severity="roja"
-            isActive={activeSeverity === 'roja'}
+            severity="red"
+            isActive={activeSeverity === 'red'}
             count={redCount}
-            label="Críticas (Rojas)"
-            sublabel="Quiebre o pérdida"
+            label="Critical (Red)"
+            sublabel="Stockout or loss"
             onClick={() =>
-              onSelectSeverity(activeSeverity === 'roja' ? 'todas' : 'roja')
+              onSelectSeverity(activeSeverity === 'red' ? 'all' : 'red')
             }
           />
         </li>
 
         <li>
           <SeverityFilterCard
-            severity="naranja"
-            isActive={activeSeverity === 'naranja'}
+            severity="orange"
+            isActive={activeSeverity === 'orange'}
             count={orangeCount}
-            label="Importantes (Naranjas)"
-            sublabel="Margen neto < 10%"
+            label="High (Orange)"
+            sublabel="Net margin < 10%"
             onClick={() =>
-              onSelectSeverity(activeSeverity === 'naranja' ? 'todas' : 'naranja')
+              onSelectSeverity(activeSeverity === 'orange' ? 'all' : 'orange')
             }
           />
         </li>
 
         <li>
           <SeverityFilterCard
-            severity="amarilla"
-            isActive={activeSeverity === 'amarilla'}
+            severity="yellow"
+            isActive={activeSeverity === 'yellow'}
             count={yellowCount}
-            label="Advertencias (Amarillas)"
-            sublabel="Stock de seguridad"
+            label="Warnings (Yellow)"
+            sublabel="Safety stock"
             onClick={() =>
-              onSelectSeverity(activeSeverity === 'amarilla' ? 'todas' : 'amarilla')
+              onSelectSeverity(activeSeverity === 'yellow' ? 'all' : 'yellow')
             }
           />
         </li>

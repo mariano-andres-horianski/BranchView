@@ -16,7 +16,7 @@ export const LoginHeader: React.FC = () => {
         BranchView
       </h1>
       <p className="mt-1 text-xs text-slate-500 font-medium">
-        Sistema Empresarial de Supervisión y Gestión de Sucursales
+        Enterprise Branch Supervision & Management Platform
       </p>
     </header>
   );

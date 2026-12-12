@@ -25,7 +25,7 @@ export const BranchAlertsSection: React.FC<BranchAlertsSectionProps> = ({
         <div className="flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
           <h3 id="alerts-section-heading" className="text-sm font-bold text-slate-900">
-            Alertas Activas de la Sucursal ({alerts.length})
+            Active Branch Alerts ({alerts.length})
           </h3>
         </div>
         {isBranchManager && (
@@ -35,7 +35,7 @@ export const BranchAlertsSection: React.FC<BranchAlertsSectionProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-md shadow-xs transition-colors"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Crear Alerta Manual</span>
+            <span>Create Manual Alert</span>
           </button>
         )}
       </header>
@@ -44,7 +44,7 @@ export const BranchAlertsSection: React.FC<BranchAlertsSectionProps> = ({
         <div role="status" className="p-8 text-center bg-slate-50 rounded-lg border border-slate-100">
           <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" aria-hidden="true" />
           <p className="text-xs font-medium text-slate-600">
-            No hay alertas activas en esta sucursal. Todas las condiciones son normales.
+            No active alerts for this branch. All conditions are normal.
           </p>
         </div>
       ) : (
@@ -53,9 +53,9 @@ export const BranchAlertsSection: React.FC<BranchAlertsSectionProps> = ({
             <li key={alert.id}>
               <article
                 className={`p-4 rounded-lg border transition-all ${
-                  alert.gravedad === 'roja'
+                  alert.severity === 'red'
                     ? 'bg-red-50/50 border-red-200'
-                    : alert.gravedad === 'naranja'
+                    : alert.severity === 'orange'
                     ? 'bg-amber-50/50 border-amber-200'
                     : 'bg-yellow-50/50 border-yellow-200'
                 }`}
@@ -63,23 +63,23 @@ export const BranchAlertsSection: React.FC<BranchAlertsSectionProps> = ({
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
                     <header className="flex items-center gap-2">
-                      <SeverityBadge gravedad={alert.gravedad} size="sm" />
+                      <SeverityBadge severity={alert.severity} size="sm" />
                       <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        {alert.tipo === 'stock'
-                          ? 'Alerta Automática de Stock'
-                          : alert.tipo === 'financiera'
-                          ? 'Alerta Automática Financiera'
-                          : 'Alerta Operativa Manual'}
+                        {alert.type === 'stock'
+                          ? 'Automated Stock Alert'
+                          : alert.type === 'financial'
+                          ? 'Automated Financial Alert'
+                          : 'Manual Operational Alert'}
                       </span>
                     </header>
-                    <h4 className="text-sm font-bold text-slate-900">{alert.mensaje}</h4>
-                    <p className="text-xs text-slate-600 whitespace-pre-line">{alert.detalle}</p>
+                    <h4 className="text-sm font-bold text-slate-900">{alert.message}</h4>
+                    <p className="text-xs text-slate-600 whitespace-pre-line">{alert.detail}</p>
                     <footer className="text-[11px] text-slate-400 pt-1">
-                      Fecha:{' '}
-                      <time dateTime={alert.fecha_creacion}>
-                        {new Date(alert.fecha_creacion).toLocaleString('es-AR')}
+                      Date:{' '}
+                      <time dateTime={alert.created_at}>
+                        {new Date(alert.created_at).toLocaleString('en-US')}
                       </time>{' '}
-                      • Creado por: {alert.usuario_nombre || 'Sistema'}
+                      • Created by: {alert.user_name || 'System'}
                     </footer>
                   </div>
 
@@ -89,7 +89,7 @@ export const BranchAlertsSection: React.FC<BranchAlertsSectionProps> = ({
                       onClick={() => onResolveAlert(alert.id)}
                       className="px-3 py-1.5 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-300 hover:border-emerald-300 text-xs font-semibold rounded-md shadow-xs transition-colors"
                     >
-                      Resolver Alerta
+                      Resolve Alert
                     </button>
                   </aside>
                 </div>

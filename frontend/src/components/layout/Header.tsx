@@ -23,24 +23,24 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle, actions }) => {
       <div className="flex items-center gap-3">
         {actions}
 
-        {user?.rol === 'supervisor' && (
+        {user?.role === 'supervisor' && (
           <button
             type="button"
             onClick={startTour}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-full transition-colors shadow-xs"
-            title="Iniciar recorrido guiado de supervisión"
+            title="Start guided supervisor tour"
           >
             <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-            <span>Tour Guiado</span>
+            <span>Guided Tour</span>
           </button>
         )}
 
         <div className="h-6 w-px bg-slate-200 hidden sm:block" />
         <div className="flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200">
           <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-          <span>{user?.nombre}</span>
+          <span>{user?.name}</span>
           <span className="text-slate-400">|</span>
-          <span className="capitalize font-semibold text-slate-700">{user?.rol}</span>
+          <span className="capitalize font-semibold text-slate-700">{user?.role}</span>
         </div>
       </div>
     </header>

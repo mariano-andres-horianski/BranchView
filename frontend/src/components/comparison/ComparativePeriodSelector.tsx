@@ -23,21 +23,21 @@ export const ComparativePeriodSelector: React.FC<ComparativePeriodSelectorProps>
         <div className="flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-blue-600" aria-hidden="true" />
           <h2 id="period-selector-title" className="text-base font-bold text-slate-900">
-            Tablero Comparativo de Rendimiento y Márgenes
+            Performance & Margin Comparison Dashboard
           </h2>
         </div>
         <p className="text-xs text-slate-500 mt-1">
-          Visualización multi-sucursal interactiva basada en historial financiero mensual
+          Interactive multi-branch analytics powered by monthly financial history
         </p>
       </div>
 
       <nav
-        aria-label="Selector de período temporal"
+        aria-label="Time period selector"
         className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto"
       >
         <span className="text-[11px] font-semibold text-slate-500 px-2 flex items-center gap-1">
           <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Período:</span>
+          <span>Period:</span>
         </span>
         {AVAILABLE_PERIODS.map((months) => {
           const isSelected = selectedMonths === months;
@@ -54,7 +54,7 @@ export const ComparativePeriodSelector: React.FC<ComparativePeriodSelectorProps>
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
-              {months} meses
+              {months} months
             </button>
           );
         })}

@@ -7,12 +7,12 @@ interface BranchEmptyStateProps {
 }
 
 export const BranchEmptyState: React.FC<BranchEmptyStateProps> = ({
-  title = 'No se encontraron sucursales',
-  description = 'No hay sucursales que coincidan con los filtros seleccionados o el término de búsqueda.',
+  title = 'No branches found',
+  description = 'No branches match the selected filters or search term.',
 }) => {
   return (
     <section
-      aria-label="Sin resultados"
+      aria-label="No results"
       className="bg-white rounded-xl border border-slate-200 p-12 text-center"
     >
       <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-3" aria-hidden="true" />

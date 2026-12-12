@@ -24,35 +24,35 @@ export const ComparativeMarginRankingCharts: React.FC<ComparativeMarginRankingCh
   selectedMonths,
 }) => {
   return (
-    <section aria-label="Márgenes promedio y ranking de sucursales">
+    <section aria-label="Average margins and branch ranking">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Chart: Margins Comparison */}
         <figure className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col m-0">
           <figcaption className="mb-4">
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Comparación de Márgenes Promedio (%)
+              Average Margin Comparison (%)
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Margen Bruto vs. Margen Neto con línea crítica de rentabilidad del 10%
+              Gross Margin vs. Net Margin with 10% critical profitability line
             </p>
           </figcaption>
 
           <div
             className="h-64 w-full"
             role="img"
-            aria-label="Gráfico de barras de comparación entre margen bruto y neto por sucursal"
+            aria-label="Bar chart comparing average gross and net margin by branch"
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={branchTotals} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="direccion" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+                <XAxis dataKey="address" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
                 <YAxis unit="%" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} />
                 <Tooltip
                   formatter={(val: any, name: any) => [
                     `${Number(val).toFixed(1)}%`,
-                    name === 'margen_bruto_promedio' || name === 'Margen Bruto %'
-                      ? 'Margen Bruto %'
-                      : 'Margen Neto %',
+                    name === 'average_gross_margin' || name === 'Gross Margin %'
+                      ? 'Gross Margin %'
+                      : 'Net Margin %',
                   ]}
                   contentStyle={{
                     backgroundColor: '#ffffff',
@@ -67,21 +67,21 @@ export const ComparativeMarginRankingCharts: React.FC<ComparativeMarginRankingCh
                   stroke="#ef4444"
                   strokeDasharray="4 4"
                   label={{
-                    value: 'Límite Crítico 10%',
+                    value: '10% Critical Threshold',
                     position: 'insideTopRight',
                     fill: '#ef4444',
                     fontSize: 10,
                   }}
                 />
                 <Bar
-                  dataKey="margen_bruto_promedio"
-                  name="Margen Bruto %"
+                  dataKey="average_gross_margin"
+                  name="Gross Margin %"
                   fill="#6366f1"
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar
-                  dataKey="margen_neto_promedio"
-                  name="Margen Neto %"
+                  dataKey="average_net_margin"
+                  name="Net Margin %"
                   fill="#0ea5e9"
                   radius={[4, 4, 0, 0]}
                 />
@@ -94,17 +94,17 @@ export const ComparativeMarginRankingCharts: React.FC<ComparativeMarginRankingCh
         <figure className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col m-0">
           <figcaption className="mb-4">
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Ranking de Sucursales por Ventas Totales
+              Branch Ranking by Total Sales
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Ordenadas de mayor a menor facturación en los últimos {selectedMonths} meses
+              Ordered from highest to lowest revenue over the last {selectedMonths} months
             </p>
           </figcaption>
 
           <div
             className="h-64 w-full"
             role="img"
-            aria-label={`Ranking de sucursales por ventas totales en los últimos ${selectedMonths} meses`}
+            aria-label={`Branch ranking by total sales over the last ${selectedMonths} months`}
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -122,7 +122,7 @@ export const ComparativeMarginRankingCharts: React.FC<ComparativeMarginRankingCh
                 />
                 <YAxis
                   type="category"
-                  dataKey="direccion"
+                  dataKey="address"
                   tick={{ fontSize: 11, fill: '#1e293b', fontWeight: 600 }}
                   tickLine={false}
                   axisLine={false}
@@ -130,8 +130,8 @@ export const ComparativeMarginRankingCharts: React.FC<ComparativeMarginRankingCh
                 />
                 <Tooltip
                   formatter={(val: any) => [
-                    `$${Number(val).toLocaleString('es-AR', { minimumFractionDigits: 2 })}`,
-                    'Ventas Acumuladas',
+                    `$${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2 })}`,
+                    'Total Sales',
                   ]}
                   contentStyle={{
                     backgroundColor: '#ffffff',
@@ -140,7 +140,7 @@ export const ComparativeMarginRankingCharts: React.FC<ComparativeMarginRankingCh
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="ventas_total" name="Ventas Acumuladas" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="total_sales" name="Total Sales" fill="#3b82f6" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

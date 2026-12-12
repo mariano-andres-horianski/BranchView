@@ -1,15 +1,15 @@
 import React from 'react';
 
 interface SeverityBadgeProps {
-  gravedad: 'roja' | 'naranja' | 'amarilla';
+  severity: 'red' | 'orange' | 'yellow';
   size?: 'sm' | 'md';
 }
 
-export const SeverityBadge: React.FC<SeverityBadgeProps> = ({ gravedad, size = 'md' }) => {
+export const SeverityBadge: React.FC<SeverityBadgeProps> = ({ severity, size = 'md' }) => {
   const isSm = size === 'sm';
 
-  switch (gravedad) {
-    case 'roja':
+  switch (severity) {
+    case 'red':
       return (
         <span
           className={`inline-flex items-center gap-1.5 font-semibold rounded-full border border-red-200 bg-red-50 text-red-700 ${
@@ -17,10 +17,10 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({ gravedad, size = '
           }`}
         >
           <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-          Crítica / Roja
+          Critical / Red
         </span>
       );
-    case 'naranja':
+    case 'orange':
       return (
         <span
           className={`inline-flex items-center gap-1.5 font-semibold rounded-full border border-amber-200 bg-amber-50 text-amber-800 ${
@@ -28,10 +28,10 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({ gravedad, size = '
           }`}
         >
           <span className="w-2 h-2 rounded-full bg-amber-500" />
-          Importante / Naranja
+          High / Orange
         </span>
       );
-    case 'amarilla':
+    case 'yellow':
       return (
         <span
           className={`inline-flex items-center gap-1.5 font-semibold rounded-full border border-yellow-200 bg-yellow-50 text-yellow-800 ${
@@ -39,7 +39,7 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({ gravedad, size = '
           }`}
         >
           <span className="w-2 h-2 rounded-full bg-yellow-400" />
-          Advertencia / Amarilla
+          Warning / Yellow
         </span>
       );
     default:

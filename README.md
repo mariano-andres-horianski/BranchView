@@ -69,24 +69,24 @@ The database is pre-seeded with accounts covering healthy, warning, and critical
 |---|---|---|---|---|
 | `tour` | `tour123` | `supervisor` | *All branches* | Auto-launches the 6-step interactive SVG-spotlight onboarding tour |
 | `supervisor` | `admin123` | `supervisor` | *All branches* | Full network view, search/filters, multi-branch comparison, create/close branch |
-| `gerente_centro` | `gerente123` | `gerente` | *Av. Corrientes 1520 (CABA)* | Healthy: 15% net margin, normal stock, 4 employees |
-| `gerente_norte` | `gerente123` | `gerente` | *Av. Constitución 2450 (MdP)* | Multiple alerts: 7% margin (orange), out-of-stock coffee (red), low sugar (yellow) |
-| `gerente_sur` | `gerente123` | `gerente` | *Calle Güemes 3120 (MdP)* | Critical: negative net profit (red) + manual plumbing incident alert |
-| `gerente_oeste` | `gerente123` | `gerente` | *Av. Cabildo 1820 (CABA)* | Healthy 16.6% margin + manual preventive maintenance alert |
-| `gerente_disponible` | `gerente123` | `gerente` | *Unassigned* | Ready to be assigned when testing new branch creation |
+| `manager_downtown` | `manager123` | `manager` | *1520 Market St, Downtown* | Healthy: 15% net margin, normal stock, 4 employees |
+| `manager_north` | `manager123` | `manager` | *2450 Oak Ave, Northside* | Multiple alerts: 7% margin (orange), out-of-stock coffee (red), low sugar (yellow) |
+| `manager_south` | `manager123` | `manager` | *3120 Harbor Blvd, Southbay* | Critical: negative net profit (red) + manual plumbing incident alert |
+| `manager_west` | `manager123` | `manager` | *1820 Sunset Blvd, Westside* | Healthy 16.6% margin + manual preventive maintenance alert |
+| `manager_available` | `manager123` | `manager` | *Unassigned* | Ready to be assigned when testing new branch creation |
 
 ---
 
 ## Key Features & Business Rules
 
 - **Automated Stock Alert Engine:**
-  - `cantidad >= stock_seguridad` → Normal (auto-resolves any active stock alert for that item).
-  - `0 < cantidad < stock_seguridad` → **Yellow** low-stock alert.
-  - `cantidad == 0` → **Red** out-of-stock alert (escalates existing active alert in place without duplicating rows).
+  - `quantity >= safety_stock` → Normal (auto-resolves any active stock alert for that item).
+  - `0 < quantity < safety_stock` → **Yellow** low-stock alert.
+  - `quantity == 0` → **Red** out-of-stock alert (escalates existing active alert in place without duplicating rows).
 - **Automated Financial Alert Engine:**
-  - Evaluates monthly net margin (`ganancias_netas_mes / ventas_mes`): `>= 10%` healthy (auto-resolves prior financial alerts), `< 10%` with positive profit → **Orange**, `<= 0` → **Red**.
+  - Evaluates monthly net margin (`monthly_net_profit / monthly_sales`): `>= 10%` healthy (auto-resolves prior financial alerts), `< 10%` with positive profit → **Orange**, `<= 0` → **Red**.
 - **Manual Incident Alerts:** Created by branch managers for non-automated issues (equipment breakdown, maintenance, security) and require explicit resolution by a manager or supervisor.
-- **Role-Based Access & Soft Deletion:** Managers receive `403 Forbidden` if attempting to access another branch. Deleting branches (`activa = False`) or employees (`activo = False`) preserves historical financial and audit records.
+- **Role-Based Access & Soft Deletion:** Managers receive `403 Forbidden` if attempting to access another branch. Deleting branches (`is_active = False`) or employees (`is_active = False`) preserves historical financial and audit records.
 - **Interactive Supervisor Onboarding Tour:** Accessible 6-step guided walkthrough (`OnboardingTour`) with an SVG cutout spotlight mask, auto-scroll, and keyboard navigation (`ArrowRight`, `ArrowLeft`, `Escape`).
 
 ---
@@ -110,12 +110,12 @@ The database is pre-seeded with accounts covering healthy, warning, and critical
 ```text
 BranchView/
 ├── backend/
-│   ├── alembic/versions/       # Migrations: 001_initial_schema, 002_partial_unique_gerente, 003_finanzas_mensuales
+│   ├── alembic/versions/       # Migrations: 001..004 (incl. 004_rename_schema_to_english)
 │   ├── app/
 │   │   ├── api/routers/        # auth, branches, stock, finances, employees, alerts, users
 │   │   ├── core/               # Pydantic settings, CORS config, JWT & bcrypt utilities
 │   │   ├── db/                 # SQLAlchemy engine, session, declarative Base
-│   │   ├── models/             # Usuario, Sucursal, Stock, Empleado, FinanzasMensuales, Alerta
+│   │   ├── models/             # User, Branch, Stock, Employee, MonthlyFinance, Alert, BranchAlert
 │   │   ├── schemas/            # Pydantic request/response schemas
 │   │   ├── services/           # alert_service.py, finance_service.py
 │   │   └── main.py             # FastAPI app & health checks
@@ -132,7 +132,7 @@ BranchView/
 │   │   └── types/              # TypeScript domain interfaces
 │   ├── Dockerfile              # Multi-stage build -> Nginx Alpine
 │   └── nginx.conf
-├── docs/                       # Architecture, technical decisions, business rules (Spanish)
+├── docs/                       # Architecture, technical decisions, business rules, specification
 ├── .github/workflows/ci.yml    # Automated pytest + TypeScript/Vite build CI
 ├── docker-compose.yml
 └── .env.example
