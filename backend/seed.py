@@ -13,6 +13,7 @@ from app.models.branch import Branch
 from app.models.stock import Stock
 from app.models.employee import Employee
 from app.models.monthly_finance import MonthlyFinance
+from app.models.alert import Alert
 from app.services.alert_service import AlertService
 from app.services.finance_service import FinanceService
 
@@ -161,6 +162,98 @@ def ensure_tour_user(db):
     return tour_user
 
 
+LEGACY_USER_MIGRATION = {
+    "gerente_centro": ("manager_downtown", "Charles Carter", "manager123"),
+    "gerente_norte": ("manager_north", "Laura Miller", "manager123"),
+    "gerente_sur": ("manager_south", "Robert Foster", "manager123"),
+    "gerente_oeste": ("manager_west", "Anna Brooks", "manager123"),
+    "gerente_disponible": ("manager_available", "Martin Parker (Unassigned)", "manager123"),
+}
+
+LEGACY_BRANCH_ADDRESS_MIGRATION = {
+    "Av. Corrientes 1520, CABA": "1520 Market St, Downtown",
+    "Av. Constitución 2450, Mar del Plata": "2450 Oak Ave, Northside",
+    "Calle Güemes 3120, Mar del Plata": "3120 Harbor Blvd, Southbay",
+    "Av. Cabildo 1820, CABA": "1820 Sunset Blvd, Westside",
+    "Av. San Martín 450, Mendoza (Cerrada)": "450 Pine St, Midtown (Closed)",
+}
+
+LEGACY_STOCK_MIGRATION = {
+    "Café en Grano Tostado 1kg": "Roasted Coffee Beans 1kg",
+    "Leche Entera 1L": "Whole Milk 1L",
+    "Vasos Polipapel 12oz": "Paper Cups 12oz",
+    "Medialunas Docena": "Butter Croissants (Dozen)",
+    "Café Molido Colombia 500g": "Colombian Ground Coffee 500g",
+    "Azúcar en Paquetes 1kg": "Sugar Packets 1kg",
+    "Vasos Polipapel 8oz": "Paper Cups 8oz",
+    "Servilletas Pack x500": "Napkins Pack x500",
+    "Granos Colombia Excelso 1kg": "Colombian Excelso Beans 1kg",
+    "Siropes Sabores Variados 750ml": "Assorted Flavored Syrups 750ml",
+    "Café Blend Especial 1kg": "Special Blend Coffee 1kg",
+    "Leche Vegetal Almendras 1L": "Almond Plant Milk 1L",
+    "Vasos Térmicos 16oz": "Insulated Cups 16oz",
+}
+
+LEGACY_ALERT_MIGRATION = {
+    "Rotura de cañería en barra de cocina": (
+        "Broken water pipe at kitchen bar",
+        "A severe water leak was detected due to a ruptured supply pipe under the central bar sink. The sector shut-off valve was closed and emergency plumbing has been dispatched.",
+    ),
+    "Mantenimiento preventivo molino de café": (
+        "Preventive maintenance on coffee grinder",
+        "The secondary specialty grinder emits an intermittent hum when grinding batches over 20g. Requires calibration and preventive burr replacement before the weekend.",
+    ),
+}
+
+
+def migrate_legacy_spanish_seed(db) -> int:
+    """
+    Idempotently migrates legacy Spanish demo seed records (usernames, passwords,
+    branch addresses, stock names, and manual alerts) to the English demo dataset
+    on existing databases after Alembic migration 004.
+    Returns the total number of updated rows.
+    """
+    changes = 0
+
+    for old_username, (new_username, new_name, new_password) in LEGACY_USER_MIGRATION.items():
+        legacy_user = db.query(User).filter(User.username == old_username).first()
+        if legacy_user and not db.query(User).filter(User.username == new_username).first():
+            legacy_user.username = new_username
+            legacy_user.name = new_name
+            legacy_user.password_hash = get_password_hash(new_password)
+            changes += 1
+
+    tour_user = db.query(User).filter(User.username == "tour").first()
+    if tour_user and tour_user.name != "Demo Supervisor (Tour)":
+        tour_user.name = "Demo Supervisor (Tour)"
+        changes += 1
+
+    for old_addr, new_addr in LEGACY_BRANCH_ADDRESS_MIGRATION.items():
+        branch = db.query(Branch).filter(Branch.address == old_addr).first()
+        if branch:
+            branch.address = new_addr
+            changes += 1
+
+    for old_product, new_product in LEGACY_STOCK_MIGRATION.items():
+        items = db.query(Stock).filter(Stock.product_name == old_product).all()
+        for item in items:
+            item.product_name = new_product
+            changes += 1
+
+    for old_msg, (new_msg, new_detail) in LEGACY_ALERT_MIGRATION.items():
+        alerts = db.query(Alert).filter(Alert.message == old_msg).all()
+        for alert in alerts:
+            alert.message = new_msg
+            alert.detail = new_detail
+            changes += 1
+
+    if changes:
+        db.commit()
+        print(f"Migrated {changes} legacy Spanish demo seed record(s) to English.")
+
+    return changes
+
+
 def seed(force_finance=False):
     print("Initializing database tables...")
     Base.metadata.create_all(bind=engine)
@@ -168,6 +261,7 @@ def seed(force_finance=False):
 
     try:
         ensure_tour_user(db)
+        migrate_legacy_spanish_seed(db)
         users_count = db.query(User).count()
         if users_count > 1:
             if force_finance:
