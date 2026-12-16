@@ -6,6 +6,7 @@ from app.models.employee import Employee
 from app.models.alert import Alert
 from app.models.branch_alert import BranchAlert
 from app.models.monthly_finance import MonthlyFinance
+from app.models.refresh_token import RefreshToken
 
 __all__ = [
     "Base",
@@ -16,4 +17,5 @@ __all__ = [
     "Alert",
     "BranchAlert",
     "MonthlyFinance",
+    "RefreshToken",
 ]

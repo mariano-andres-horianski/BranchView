@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../types';
-import { apiService } from '../services/api';
+import {
+  apiService,
+  clearLegacyStorage,
+  setAccessToken,
+  setAuthFailureHandler,
+} from '../services/api';
 
 interface AuthContextType {
   user: User | null;
@@ -8,55 +13,74 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (token: string, user: User) => void;
-  logout: () => void;
+  logout: () => Promise<void> | void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const savedUser = localStorage.getItem('branchview_user');
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
-  const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('branchview_token');
-  });
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const storedToken = localStorage.getItem('branchview_token');
-      if (storedToken) {
-        try {
-          const freshUser = await apiService.auth.getMe();
-          setUser(freshUser);
-          localStorage.setItem('branchview_user', JSON.stringify(freshUser));
-        } catch (err) {
-          localStorage.removeItem('branchview_token');
-          localStorage.removeItem('branchview_user');
+    let isMounted = true;
+    clearLegacyStorage();
+    setAuthFailureHandler(() => {
+      if (isMounted) {
+        setToken(null);
+        setUser(null);
+      }
+    });
+
+    const bootstrapSession = async () => {
+      try {
+        const session = await apiService.auth.refresh();
+        if (isMounted) {
+          setAccessToken(session.access_token);
+          setToken(session.access_token);
+          setUser(session.user);
+        }
+      } catch {
+        if (isMounted) {
+          setAccessToken(null);
           setToken(null);
           setUser(null);
         }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
-      setIsLoading(false);
     };
 
-    checkAuth();
+    bootstrapSession();
+
+    return () => {
+      isMounted = false;
+      setAuthFailureHandler(null);
+    };
   }, []);
 
   const login = (newToken: string, newUser: User) => {
-    localStorage.setItem('branchview_token', newToken);
-    localStorage.setItem('branchview_user', JSON.stringify(newUser));
+    clearLegacyStorage();
+    setAccessToken(newToken);
     setToken(newToken);
     setUser(newUser);
   };
 
-  const logout = () => {
-    localStorage.removeItem('branchview_token');
-    localStorage.removeItem('branchview_user');
-    setToken(null);
-    setUser(null);
-    window.location.href = '/login';
+  const logout = async () => {
+    try {
+      await apiService.auth.logout();
+    } catch {
+      // Proceed with local cleanup even if server cookie revocation fails
+    } finally {
+      setAccessToken(null);
+      clearLegacyStorage();
+      setToken(null);
+      setUser(null);
+      window.location.href = '/login';
+    }
   };
 
   return (

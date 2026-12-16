@@ -47,9 +47,9 @@ BranchView supports two distinct operational perspectives across a commercial ch
 
 BranchView uses a decoupled three-tier client-server architecture:
 
-1. **Presentation Tier (Frontend)**: React 18 + TypeScript SPA styled with Tailwind CSS, using Recharts for financial time-series charts, Lucide React for icons, and Axios (`frontend/src/services/api.ts`) with JWT and `401 Unauthorized` interceptors.
-2. **Application Tier (Backend)**: FastAPI (`0.111.0`) REST API executed by Uvicorn, with Pydantic v2 schema validation, modular domain services (`AlertService`, `FinanceService`), and FastAPI dependency guards (`backend/app/api/deps.py`).
-3. **Data Tier (Database)**: PostgreSQL 15 accessed via SQLAlchemy `2.0.31` (`pool_pre_ping=True`) and versioned through linear Alembic migrations (`001` through `004`).
+1. **Presentation Tier (Frontend)**: React 18 + TypeScript SPA styled with Tailwind CSS, using Recharts for financial time-series charts, Lucide React for icons, and Axios (`frontend/src/services/api.ts`) configured with `withCredentials: true`, in-memory short-lived access token storage, and a single-flight `401 Unauthorized` silent-refresh interceptor.
+2. **Application Tier (Backend)**: FastAPI (`0.111.0`) REST API executed by Uvicorn, with Pydantic v2 schema validation, modular domain services (`AuthService`, `AlertService`, `FinanceService`), and FastAPI dependency guards (`backend/app/api/deps.py`).
+3. **Data Tier (Database)**: PostgreSQL 15 accessed via SQLAlchemy `2.0.31` (`pool_pre_ping=True`) and versioned through linear Alembic migrations (`001` through `005`).
 
 ## User Roles and Characteristics
 
@@ -77,8 +77,8 @@ BranchView uses a decoupled three-tier client-server architecture:
 
 | ID | Requirement | Priority | Acceptance Criteria |
 | :------ | :----------------------- | :------- | :------------------------------------------------------ |
-| FR-01 | **Credential Sign-In**: Authenticate users by `username` and `password` via `POST /api/auth/login`. | High | Verifies `bcrypt` hash; returns `401` on invalid credentials; issues `HS256` JWT (24h expiry) containing `sub`, `user_id`, `role`, and `branch_id` plus user profile. |
-| FR-02 | **Session Revalidation & Expiry Handling**: Persist session client-side and handle expired tokens. | High | `AuthContext` calls `GET /api/auth/me` on mount; Axios injects `Authorization: Bearer <token>`; any `401` response clears `localStorage` (`branchview_token`, `branchview_user`) and redirects to `/login`. |
+| FR-01 | **Credential Sign-In**: Authenticate users by `username` and `password` via `POST /api/auth/login`. | High | Verifies `bcrypt` hash; returns `401` on invalid credentials; issues a short-lived `HS256` access JWT (`15` min expiry, `type: "access"`, claims `sub`, `user_id`, `role`, `branch_id`) plus user profile, and sets a 7-day rotating opaque refresh token in an `HttpOnly; SameSite` cookie (`branchview_refresh_token`, `Path=/api/auth`) stored as a SHA-256 hash in `refresh_tokens`. |
+| FR-02 | **Session Bootstrap, Silent Refresh, Rotation & Logout**: Maintain session securely without browser storage of JWTs. | High | `AuthContext` holds the access token only in memory (never in `localStorage`) and bootstraps via `POST /api/auth/refresh`; Axios intercepts `401` responses with single-flight refresh rotation; replaying a rotated token revokes the entire `family_id` and clears the cookie (`401`); `POST /api/auth/logout` revokes the token family and clears the cookie. |
 | FR-03 | **Role & Branch Isolation Guards**: Enforce strict RBAC boundaries across all protected endpoints. | High | `require_supervisor` and `require_manager` reject wrong roles with `403`; `verify_branch_read_access` and `require_branch_manager_write` return `403` if a manager targets another branch or a supervisor attempts operational writes. |
 
 ## Branch Administration and Comparison
@@ -123,7 +123,7 @@ BranchView uses a decoupled three-tier client-server architecture:
 | ID | Category | Requirement & Measurable Target |
 | :------- | :------------------- | :------------------------------------------------------------- |
 | NFR-01 | **Security — Passwords** | Passwords must be hashed with `bcrypt` using unique random salts (`get_password_hash`); plaintext passwords must never be stored or compared. |
-| NFR-02 | **Security — Transport & CORS** | API must enforce Bearer JWT verification on all business endpoints and restrict browser origins to `CORS_ORIGINS` (`localhost:3000/5173`, `127.0.0.1:3000/5173`, `https://branch-view-xi.vercel.app`). |
+| NFR-02 | **Security — Transport, Cookies & CSRF** | API must enforce `type: "access"` Bearer JWT verification on business endpoints, store refresh tokens in `HttpOnly; SameSite` (`Secure` in HTTPS production) cookies, validate `Origin`/`Referer` against `CORS_ORIGINS` on cookie endpoints (`/api/auth/refresh`, `/api/auth/logout`), and restrict browser origins to `CORS_ORIGINS`. |
 | NFR-03 | **Data Integrity** | Database must maintain ACID guarantees in PostgreSQL 15 with `pool_pre_ping=True`, partial unique index `uq_branches_active_manager`, and composite unique constraint `uq_monthly_finances_branch_year_month`. |
 | NFR-04 | **Usability & Accessibility** | Frontend views must use semantic HTML5 elements (`section`, `article`, `header`, `footer`, `time`, `nav`, `form`), ARIA attributes (`aria-pressed`, `aria-label`) on interactive alert controls, and keyboard navigation in `OnboardingTour`. |
 | NFR-05 | **Maintainability & Modularity** | Frontend pages must delegate UI sections and modals to domain component folders (`alerts/`, `auth/`, `branch-detail/`, `branches/`, `comparison/`, `common/`, `layout/`, `tour/`); backend must isolate business logic inside `services/`. |
@@ -149,7 +149,7 @@ BranchView uses a decoupled three-tier client-server architecture:
 | Domain | Endpoints | Auth Guard |
 | :------------- | :------------------------------------ | :----------------------- |
 | **Health** | `GET /`, `GET /health`, `GET /api/health` | Public |
-| **Auth** | `POST /api/auth/login`, `GET /api/auth/me` | Public (`login`) / JWT (`me`) |
+| **Auth** | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me` | Public (`login`) / Cookie + CSRF Origin (`refresh`, `logout`) / Access JWT (`me`) |
 | **Branches** | `GET /api/branches`, `POST /api/branches`, `DELETE /api/branches/{id}`, `GET /api/branches/compare`, `GET /api/branches/compare/analytics`, `GET /api/branches/{id}` | `supervisor` (`GET /{id}` allows assigned `manager`) |
 | **Stock** | `GET /api/branches/{id}/stock`, `POST /api/branches/{id}/stock`, `PUT /api/branches/{id}/stock/{stock_id}` | `GET`: read access; `POST`/`PUT`: assigned `manager` |
 | **Finances** | `GET /api/branches/{id}/finances`, `GET /api/branches/{id}/finances/history`, `PUT /api/branches/{id}/finances`, `PUT /api/branches/{id}/finances/current` | `GET`: read access; `PUT`: assigned `manager` |
@@ -158,11 +158,12 @@ BranchView uses a decoupled three-tier client-server architecture:
 
 ## Relational Data Model
 
-The PostgreSQL 15 schema (managed via Alembic migrations `001`–`004`) consists of seven tables:
+The PostgreSQL 15 schema (managed via Alembic migrations `001`–`005`) consists of eight tables:
 
 | Table Name | Key Columns & Constraints | Relationships |
 | :--- | :--- | :--- |
-| **`users`** | `id` (PK), `username` (unique indexed), `name`, `role` (`supervisor` \| `manager`), `password_hash`. | 1:1 optional with `branches`; 1:N with `alerts` (`user_id`). |
+| **`users`** | `id` (PK), `username` (unique indexed), `name`, `role` (`supervisor` \| `manager`), `password_hash`. | 1:1 optional with `branches`; 1:N with `alerts` (`user_id`); 1:N cascade with `refresh_tokens`. |
+| **`refresh_tokens`** | `id` (PK), `user_id` (FK cascade -> `users.id`), `token_hash` (SHA-256, unique indexed), `family_id` (indexed UUID), `expires_at`, `revoked_at` (nullable), `created_at`, `replaced_by_hash` (nullable). | Belongs to `users`. |
 | **`branches`** | `id` (PK), `address`, `manager_id` (FK -> `users.id`), `monthly_sales`, `annual_sales`, `monthly_net_profit`, `annual_net_profit`, `is_active`; partial unique index `uq_branches_active_manager` (`WHERE is_active = true AND manager_id IS NOT NULL`). | Belongs to `users`; 1:N cascade with `stock`, `employees`, `monthly_finances`; M:N with `alerts`. |
 | **`stock`** | `id` (PK), `product_name`, `quantity`, `safety_stock`, `branch_id` (FK cascade); computed property `status`. | Belongs to `branches`. |
 | **`employees`** | `id` (PK), `name`, `national_id`, `role`, `salary`, `attendances`, `absences`, `seniority`, `age`, `is_active`, `branch_id` (FK cascade). | Belongs to `branches`. |
@@ -176,7 +177,7 @@ The PostgreSQL 15 schema (managed via Alembic migrations `001`–`004`) consists
 
 The following items represent verified technical gaps, pending architectural decisions, and deployment assumptions documented in `docs/current-status.md` and `docs/pending-tasks.md`:
 
-- **Token Storage Strategy**: JWTs are currently stored in browser `localStorage` (`branchview_token`) without refresh tokens. Migrating to `HttpOnly; Secure; SameSite=Lax` cookies or short-lived access tokens with refresh rotation remains an open security improvement against XSS.
+- **Production Cross-Origin Cookie Configuration**: `T2` is implemented using in-memory short-lived access JWTs and rotating `HttpOnly` refresh cookies (`COOKIE_SECURE=false`, `COOKIE_SAMESITE=lax` for local HTTP). Render production deployments serving the Vercel frontend must configure `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none` (tracked as `T14` in `docs/pending-tasks.md`).
 - **Collection Pagination**: List endpoints (`GET /api/branches`, `GET /api/alerts`, `stock`, `employees`) currently return full collections without `limit`/`offset` pagination, assuming small-to-medium franchise scale. Pagination thresholds for larger deployments are undecided.
 - **Automated Frontend Testing**: Currently verified via `tsc && vite build` and manual inspection; automated frontend tests (Vitest + React Testing Library) are not yet configured.
 - **Render Free-Tier Spindown**: The production backend on Render's free tier suspends after 15 minutes of inactivity (~25–35 s cold start). Configuring an external keepalive monitor against `/health` or upgrading the Render plan is assumed as an operational choice.

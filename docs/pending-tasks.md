@@ -11,10 +11,9 @@ This document tracks pending improvements, optimization opportunities, and techn
 - **Description**: The frontend currently has no automated testing framework (Vitest, Jest, or React Testing Library). UI verification relies on TypeScript checks and manual testing.
 - **Recommended Action**: Install `vitest`, `@testing-library/react`, and `jsdom`. Add unit tests for `AlertButtons.tsx`, `AuthContext`, and `TourContext`, plus integration tests for login and filtering in `SupervisorDashboardPage`.
 
-### T2. Mitigate XSS Risk in JWT Token Storage
+### T2. Mitigate XSS Risk in JWT Token Storage *(Implemented)*
 - **Category**: Security.
-- **Description**: Auth tokens are persisted in `localStorage` (`branchview_token`). If an XSS vulnerability were introduced, scripts could read the token.
-- **Recommended Action**: Evaluate moving to `HttpOnly`, `Secure`, `SameSite=Lax` cookies issued by `/api/auth/login`, or short-lived in-memory access tokens with refresh token rotation.
+- **Status**: **Implemented** — Migrated from `localStorage` persistence to short-lived in-memory access tokens (`15` minutes) paired with DB-backed rotating refresh tokens stored in `HttpOnly; SameSite` cookies (`/api/auth/refresh`, `/api/auth/logout`, Alembic migration `005_add_refresh_tokens`) with token-family reuse detection and CSRF origin validation.
 
 ### T3. Add Pagination to List Endpoints
 - **Category**: Scalability / Architecture.
@@ -30,6 +29,11 @@ This document tracks pending improvements, optimization opportunities, and techn
 - **Category**: Deployment / Availability.
 - **Description**: Render's free tier spins down web services after 15 minutes of inactivity, causing a ~30-second cold start on the first request.
 - **Recommended Action**: Configure an external uptime monitor (e.g., UptimeRobot or cron-job.org) to ping `/health` every 10–12 minutes.
+
+### T14. Configure Cross-Origin Cookie Env Vars in Render Production
+- **Category**: Deployment / Security.
+- **Description**: In production, the Vercel frontend and Render backend run on separate HTTPS domains. Without `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none`, browsers will block or drop the `HttpOnly` refresh token cookie on cross-origin `/api/auth/refresh` and `/api/auth/logout` requests.
+- **Recommended Action**: Set `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none` in the Render backend service environment variables (and ensure `alembic upgrade head` runs migration `005_add_refresh_tokens`) before/when deploying T2 to production.
 
 ---
 

@@ -1,5 +1,6 @@
 from typing import Generator
-from fastapi import Depends, HTTPException, status
+from urllib.parse import urlparse
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
 from sqlalchemy.orm import Session
@@ -31,7 +32,8 @@ def get_current_user(
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         username: str = payload.get("sub")
-        if username is None:
+        token_type: str = payload.get("type")
+        if username is None or token_type != "access":
             raise credentials_exception
     except JWTError:
         raise credentials_exception
@@ -40,6 +42,34 @@ def get_current_user(
     if user is None:
         raise credentials_exception
     return user
+
+
+def verify_csrf_origin(request: Request) -> None:
+    """Validate Origin/Referer against allowed CORS_ORIGINS for cookie-authenticated endpoints."""
+    origin = request.headers.get("origin")
+    if origin:
+        normalized_origin = origin.rstrip("/")
+        if normalized_origin not in settings.CORS_ORIGINS:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Invalid request origin",
+            )
+        return
+
+    referer = request.headers.get("referer")
+    if referer:
+        parsed = urlparse(referer)
+        if not parsed.scheme or not parsed.netloc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Invalid request origin",
+            )
+        referer_origin = f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
+        if referer_origin not in settings.CORS_ORIGINS:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Invalid request origin",
+            )
 
 
 def require_supervisor(
