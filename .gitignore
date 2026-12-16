@@ -134,6 +134,9 @@ temp/
 # Local AI prompt templates (kept local only)
 docs/*-prompt.md
 
+# Local personal notes
+TODO.local.md
+
 # ------------------------------------------------------------------------------
 # 7. OS Generated Files
 # ------------------------------------------------------------------------------
